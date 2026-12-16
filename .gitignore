@@ -1,0 +1,16 @@
+# Garmin 开发者签名私钥（严禁上传）
+keys/
+*.der
+*.pem
+
+# Connect IQ 编译中间产物（仅保留成品 .prg 便于跨机直拷真机）
+watchface/bin/*
+!watchface/bin/PixelHorizon.prg
+
+# 系统与工具临时文件
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+.vscode/

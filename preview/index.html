@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Garmin Venu 4 (45mm) · 定稿 4 款不同排版全集（居中光环已救回 + 高对比双配色）</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23000' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='4' r='4' fill='%23FF5A26'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-page: #0c0d10;
+    --bg-surface: #14161c;
+    --bg-surface-2: #1c2029;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(255, 255, 255, 0.22);
+    --text-primary: #f4f5f7;
+    --text-secondary: #9299a6;
+    --text-muted: #656c78;
+    --accent: #FF5A26;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+    --watch-size: 312px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.real-scale { --watch-size: 162px; }
+
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  .hero { margin-bottom: 22px; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero p {
+    color: var(--text-secondary);
+    max-width: 78ch;
+    font-size: 14.5px;
+  }
+
+  /* Control Bar */
+  .controls {
+    position: sticky;
+    top: 14px;
+    z-index: 40;
+    background: rgba(20, 22, 28, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .control-label { font-size: 12.5px; color: var(--text-secondary); font-weight: 500; }
+  .swatches { display: flex; gap: 8px; align-items: center; }
+
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--bg-page);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .swatch-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--swatch-color);
+  }
+
+  .swatch.active {
+    border-color: rgba(255, 255, 255, 0.45);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 3px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+
+  .seg-btn.active { background: var(--bg-surface-2); color: var(--text-primary); }
+
+  .toggle-drawer-btn {
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .toggle-drawer-btn:hover { border-color: var(--border-hover); }
+
+  .sim-panel {
+    width: 100%;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 2px;
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px 20px;
+  }
+
+  .sim-panel.open { display: grid; }
+  .slider-item { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+  .slider-head strong { color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+  .slider-item input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* 2x2 Gallery */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .card:hover { transform: translateY(-3px); border-color: var(--border-hover); }
+
+  .card-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .card-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+  }
+
+  .card-tag { font-size: 12px; color: var(--text-secondary); }
+
+  .watch-stage {
+    min-height: 322px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    gap: 10px;
+  }
+
+  body.real-scale .watch-stage { min-height: 196px; }
+
+  .watch-shell {
+    position: relative;
+    width: var(--watch-size);
+    height: var(--watch-size);
+    border-radius: 50%;
+    padding: calc(var(--watch-size) * 0.04);
+    background: linear-gradient(145deg, #343841 0%, #15171c 50%, #2a2e36 100%);
+    box-shadow:
+      0 20px 42px rgba(0, 0, 0, 0.7),
+      inset 0 1px 2px rgba(255, 255, 255, 0.16),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.8);
+    cursor: pointer;
+    transition: width 0.25s ease, height 0.25s ease, transform 0.2s ease;
+  }
+
+  .watch-shell:hover { transform: scale(1.02); }
+
+  .watch-shell::before,
+  .watch-shell::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    width: 6px;
+    height: 12%;
+    background: linear-gradient(180deg, #474c58, #20232a);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .watch-shell::before { top: 23%; transform: rotate(-22deg); }
+  .watch-shell::after { bottom: 23%; transform: rotate(22deg); }
+
+  .watch-screen-wrap {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #000000;
+  }
+
+  .watch-canvas { width: 100%; height: 100%; display: block; }
+  .scale-caption { font-size: 11.5px; font-family: 'JetBrains Mono', monospace; color: var(--text-muted); }
+
+  .card-info { width: 100%; }
+  .card-title { font-size: 18.5px; font-weight: 600; margin-bottom: 6px; }
+  .card-desc { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px; min-height: 44px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip { font-size: 11.5px; color: #c4cad5; background: rgba(255, 255, 255, 0.05); padding: 3px 9px; border-radius: var(--radius-pill); }
+
+  .card-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-inspect {
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    color: var(--text-primary);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-inspect:hover { background: rgba(255, 255, 255, 0.08); }
+
+  .btn-fav {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-fav.liked { border-color: var(--accent); color: var(--accent); }
+
+  /* 1:1 Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 7, 10, 0.88);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hover);
+    border-radius: 24px;
+    max-width: 920px;
+    width: 100%;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+    align-items: center;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    font-size: 18px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .modal-watch { --watch-size: 476px; width: 476px; height: 476px; padding: 11px; margin: 0; cursor: default; }
+  .modal-watch:hover { transform: none; }
+  .modal-meta h2 { font-size: 23px; margin-bottom: 8px; }
+  .modal-meta p { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; }
+  .modal-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .modal-list li { font-size: 13.5px; color: #d6dbe5; background: rgba(255, 255, 255, 0.035); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); }
+  .modal-list li strong { color: var(--accent); display: block; font-size: 12px; margin-bottom: 2px; }
+
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: 1fr; }
+    .modal { grid-template-columns: 1fr; justify-items: center; max-height: 92vh; overflow-y: auto; }
+    .modal-watch { width: min(340px, 80vw); height: min(340px, 80vw); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="hero-badge">FINAL 4-IN-1 · 已救回「居中垂直光环版」+ 4 套不同排版 + 仅保留醒目双配色</div>
+    <h1>4 套真正不同排版的终选全集（将来一块表盘里全都能切！）</h1>
+    <p>把你截图的<strong>「款式 1 · 居中垂直对称光环版」</strong>原汁原味救回来了（同时修掉了冒号粘连、缩小去掉天气底框、提亮了下半夜环），并保留<strong>顶左图右字点阵版</strong>、<strong>60 秒光条版</strong>与<strong>下双栏数字秒版</strong>，彻底摆脱千篇一律；配色收敛为你实测腕上最醒目的<strong>国际橙红 & 纯粹极简白</strong>。</p>
+  </header>
+
+  <section class="controls" aria-label="控制栏">
+    <div class="control-group">
+      <span class="control-label">腕上醒目配色</span>
+      <div class="swatches" id="swatchBar"></div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">天气</span>
+      <div class="seg-group" id="weatherGroup">
+        <button class="seg-btn" data-weather="sunny">晴</button>
+        <button class="seg-btn" data-weather="cloudy">多云</button>
+        <button class="seg-btn" data-weather="rain">小雨</button>
+        <button class="seg-btn active" data-weather="night">晴夜</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">观感尺寸</span>
+      <div class="seg-group" id="scaleGroup">
+        <button class="seg-btn active" data-scale="detail">放大审稿</button>
+        <button class="seg-btn" data-scale="real">真机 ~35mm 实感</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">屏幕</span>
+      <div class="seg-group" id="modeGroup">
+        <button class="seg-btn active" data-mode="active">亮屏</button>
+        <button class="seg-btn" data-mode="aod">AOD</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <button class="toggle-drawer-btn" id="toggleSimBtn">模拟时间 / 数据</button>
+    </div>
+
+    <div class="sim-panel" id="simPanel">
+      <div class="slider-item">
+        <div class="slider-head"><span>模拟时间(时)</span><strong id="valHour">实时</strong></div>
+        <input type="range" id="inHour" min="-1" max="23" value="-1" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>实时气温</span><strong id="valTemp">22°C</strong></div>
+        <input type="range" id="inTemp" min="-5" max="38" value="22" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>手表电量</span><strong id="valBat">84%</strong></div>
+        <input type="range" id="inBat" min="5" max="100" value="84" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>今日步数</span><strong id="valSteps">6,840</strong></div>
+        <input type="range" id="inSteps" min="0" max="12000" step="120" value="6840" />
+      </div>
+    </div>
+  </section>
+
+  <main class="gallery" id="gallery"></main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div class="watch-shell modal-watch">
+      <div class="watch-screen-wrap"><canvas class="watch-canvas" id="modalCanvas"></canvas></div>
+    </div>
+    <div class="modal-meta">
+      <span class="card-index" id="modalIndex" style="display:inline-block;margin-bottom:10px;"></span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <ul class="modal-list" id="modalDetails"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// Locked to the 2 high-contrast wrist-visible accents!
+const ACCENTS = [
+  { id: 'orange', name: '国际橙红',   accent: '#FF5A26', dim: '#7D3018' },
+  { id: 'mono',   name: '纯粹极简白', accent: '#FFFFFF', dim: '#666666' }
+];
+
+const BASE = {
+  white: '#F7F8FA',
+  silver: '#D2D8E2',
+  soft: '#9AA3B2',
+  nightRing: '#454D5C',
+  nightDot: '#485060',
+  tick: '#586170',
+  divider: '#2C313C'
+};
+
+const WEATHER_LABELS = {
+  sunny:  '晴',
+  cloudy: '多云',
+  rain:   '小雨',
+  night:  '晴夜'
+};
+
+// Refined compact 9x7 borderless pixel weather sprites (zero dim background grid!)
+const PIXEL_WEATHER_9X7 = {
+  sunny: [
+    '000020000',
+    '010000010',
+    '000121000',
+    '201222102',
+    '000121000',
+    '010000010',
+    '000020000'
+  ],
+  cloudy: [
+    '000002000',
+    '000022200',
+    '001102000',
+    '011111000',
+    '111111110',
+    '111111111',
+    '011111110'
+  ],
+  rain: [
+    '001111000',
+    '011111100',
+    '111111110',
+    '011111100',
+    '000000000',
+    '002020200',
+    '020202000'
+  ],
+  night: [
+    '000111000',
+    '001100020',
+    '011000000',
+    '011000000',
+    '011000100',
+    '001100000',
+    '000111100'
+  ]
+};
+
+const FACES = [
+  {
+    id: 'centered-halo',
+    code: '款式 1 · 已救回',
+    tag: '全居中垂直对称 · 闭合光环 + 四向微刻',
+    title: '居中光环 × 像素气象（你截图的精修版）',
+    desc: '完整保留你截图里的中轴垂直对称秩序：顶居中微型无底框像素天气 → 天气日期 → 正中零粘连大时间 → 日落倒计时 → 步数电量，下半夜环已提亮闭合。',
+    chips: ['全居中对称排版', '四向极细刻度锚点', '修好冒号不粘连', '微型无底框像素'],
+    details: [
+      { k: '完整还原与精修', v: '保留你截图里最耐看的中轴垂直排版、四向微刻度与日落倒计时；同时把像素天气缩小去掉暗点底框，彻底修掉宽数字冒号粘连，并提亮下半夜环使其闭合。' },
+      { k: '构图特点', v: '纯粹的垂直中轴视觉流，和下方两款“下双栏”完全不同，静谧感最强。' }
+    ],
+    render: drawStyle1CenteredHalo
+  },
+  {
+    id: 'dot-top-split',
+    code: '款式 2',
+    tag: '48 颗闭合点阵环 · 顶左画右字构图',
+    title: '48 点阵环 × 顶拼气象 + 数字秒',
+    desc: '把你认可的 48 颗圆点昼夜环做成完全不同的上区构图：顶部左像素天气 + 右大号温度日期，正中大时间带右下数字秒，底部居中倒计时与步数电量。',
+    chips: ['48 颗闭合点阵环', '顶部左画右字', '右下角清晰数字秒', '点阵视觉全统一'],
+    details: [
+      { k: '构图差异', v: '既不是纯居中竖排，也不是下双栏——把像素天气和温度并排在顶部，把下半圈留给干净的居中倒计时与步数电量。' },
+      { k: '外环细节', v: '48 颗 LED 圆点绕满 360°（白昼亮白点、黑夜清晰的冷灰点、此刻橙红/纯白大点）。' }
+    ],
+    render: drawStyle2DotTopSplit
+  },
+  {
+    id: 'bar-split',
+    code: '款式 3',
+    tag: '闭合流畅光环 · 中轴 60 秒光条 + 下双栏',
+    title: '闭合光环 × 60 秒光条',
+    desc: '顶部日期 + 正中大时间 + 中轴一条极细 60 秒平滑推进光条与秒数，下方左像素天气 / 右步数电量日落，一圆一直完全不打架。',
+    chips: ['闭合 360° 流畅环', '60 秒平滑细光条', '居中大时间', '下双栏高效率'],
+    details: [
+      { k: '动静分工', v: '外环管一天 24 小时，中轴细条管一分钟 60 秒，互不干扰。' },
+      { k: '真机省电', v: '抬手亮屏每秒推进，进入 AOD 息屏自动隐身省电。' }
+    ],
+    render: drawStyle3BarSplit
+  },
+  {
+    id: 'classic-split',
+    code: '款式 4',
+    tag: '闭合流畅光环 · 数字秒 + 下双栏',
+    title: '闭合光环 × 数字秒下双栏',
+    desc: '最利落的日常实用排版：完整 360° 昼夜环 + 顶部日期 + 大时间与右下角安静数字秒 + 下方左像素天气与右三行清晰数据。',
+    chips: ['闭合 360° 流畅环', '右下角清晰数字秒', '下双栏大字号', '0.2 秒极速读时'],
+    details: [
+      { k: '读时效率', v: '所有辅助字 ≥20px 高对比，抬手 0.2 秒扫清时间、天气、步数、电量与日落。' },
+      { k: '手表端切换', v: '以上 4 套不同排版将来全部打进同一块 Venu 4 表盘里，长按表盘即可随时在手表上切换！' }
+    ],
+    render: drawStyle4ClassicSplit
+  }
+];
+
+const state = {
+  accentIdx: 0,
+  weather: 'night',
+  mode: 'active',
+  simHour: -1,
+  temp: 22,
+  bat: 84,
+  steps: 6840,
+  likes: new Set(),
+  modalFaceId: null
+};
+
+const SIZE = 454;
+const CX = 227;
+const CY = 227;
+
+function getAccent() { return ACCENTS[state.accentIdx]; }
+
+function getTimeParts() {
+  const now = new Date();
+  const hours = state.simHour >= 0 ? state.simHour : now.getHours();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
+  const secFloat = seconds + now.getMilliseconds() / 1000;
+  const h = String(hours).padStart(2, '0');
+  const m = String(minutes).padStart(2, '0');
+  const s = String(seconds).padStart(2, '0');
+  const weeks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  return {
+    h, m, s, hours, minutes, seconds, secFloat,
+    curH: hours + minutes / 60,
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+    wk: weeks[now.getDay()]
+  };
+}
+
+function degToRad(d) { return (d - 90) * Math.PI / 180; }
+function hourToDeg(h) { return (h / 24) * 360 + 180; }
+
+function getDaylightText(curH) {
+  if (curH < 6.8) {
+    const mins = Math.round((6.8 - curH) * 60);
+    return `距日出 ${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}m`;
+  }
+  if (curH <= 17.4) {
+    const mins = Math.round((17.4 - curH) * 60);
+    return `日落 17:24 · 剩 ${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}m`;
+  }
+  return '已入夜 · 日出 06:48';
+}
+
+function clearWatch(ctx) {
+  ctx.save();
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(CX, CY, CX, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.clip();
+}
+
+function drawArc(ctx, cx, cy, r, startDeg, endDeg, width, color, cap = 'round') {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = cap;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, degToRad(startDeg), degToRad(endDeg), endDeg < startDeg);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawClosedSmoothRing(ctx, t, pal, showCardinalTicks = false) {
+  // Full closed night base ring (clearly visible!)
+  drawArc(ctx, CX, CY, 210, 0, 360, 4.5, BASE.nightRing, 'butt');
+  // Bright white daytime arc (06:48 -> 17:24)
+  drawArc(ctx, CX, CY, 210, hourToDeg(6.8), hourToDeg(17.4), 6.2, '#EEF2F8', 'round');
+
+  if (showCardinalTicks) {
+    // 4 crisp subtle cardinal ticks (00 / 06 / 12 / 18) matching your screenshot!
+    [0, 90, 180, 270].forEach(d => {
+      const r = degToRad(d);
+      ctx.strokeStyle = d === 0 ? BASE.silver : BASE.tick;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(CX + Math.cos(r) * 197, CY + Math.sin(r) * 197);
+      ctx.lineTo(CX + Math.cos(r) * 218, CY + Math.sin(r) * 218);
+      ctx.stroke();
+    });
+  } else {
+    [6.8, 17.4].forEach(h => {
+      const r = degToRad(hourToDeg(h));
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(CX + Math.cos(r) * 210, CY + Math.sin(r) * 210, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // Current time cursor dot
+  const nowRad = degToRad(hourToDeg(t.curH));
+  const nx = CX + Math.cos(nowRad) * 210;
+  const ny = CY + Math.sin(nowRad) * 210;
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(nx, ny, 10.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(nx, ny, 6.8, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawClosedDotRing48(ctx, t, pal) {
+  const curSlot = Math.floor(t.curH * 2) % 48;
+  for (let i = 0; i < 48; i++) {
+    const hVal = i * 0.5;
+    const rad = degToRad(hourToDeg(hVal));
+    const px = CX + Math.cos(rad) * 210;
+    const py = CY + Math.sin(rad) * 210;
+    const isNow = i === curSlot;
+    const isDay = hVal >= 6.8 && hVal <= 17.4;
+
+    if (isNow) {
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.arc(px, py, 6.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (isDay) {
+      ctx.fillStyle = '#E8EDF5';
+      ctx.beginPath();
+      ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = BASE.nightDot;
+      ctx.beginPath();
+      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawMiniPixelWeather(ctx, weatherKey, centerX, topY, pitch, pal) {
+  const grid = PIXEL_WEATHER_9X7[weatherKey];
+  const cols = 9, rows = 7;
+  const ox = centerX - ((cols - 1) * pitch) / 2;
+  const rWhite = pitch * 0.36;
+  const rAcc = pitch * 0.39;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ch = grid[r][c];
+      if (ch === '0') continue;
+      const px = ox + c * pitch;
+      const py = topY + r * pitch;
+      ctx.fillStyle = ch === '2' ? pal.accent : BASE.white;
+      ctx.beginPath();
+      ctx.arc(px, py, ch === '2' ? rAcc : rWhite, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawPrecisionTime(ctx, t, pal, opts = {}) {
+  const { y = 186, size = 114, showInlineSec = false } = opts;
+
+  ctx.font = `700 ${size}px Outfit, sans-serif`;
+  ctx.textBaseline = 'middle';
+
+  const gap = Math.round(size * 0.14);
+  const colonX = showInlineSec ? (CX - 18) : CX;
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = BASE.white;
+  ctx.fillText(t.h, colonX - gap, y);
+
+  const dotR = Math.max(4, size * 0.044);
+  const dotOff = size * 0.165;
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(colonX, y - dotOff, dotR, 0, Math.PI * 2);
+  ctx.arc(colonX, y + dotOff, dotR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = BASE.white;
+  ctx.fillText(t.m, colonX + gap, y);
+
+  if (showInlineSec) {
+    const mW = ctx.measureText(t.m).width;
+    const secX = colonX + gap + mW + 10;
+    ctx.font = '600 26px "JetBrains Mono", Outfit, sans-serif';
+    ctx.fillStyle = pal.accent;
+    ctx.textAlign = 'left';
+    ctx.fillText(t.s, secX, y + size * 0.21);
+  }
+}
+
+function drawLowerTwinZone(ctx, t, pal, topY = 280) {
+  ctx.strokeStyle = BASE.divider;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(CX, topY + 2);
+  ctx.lineTo(CX, topY + 78);
+  ctx.stroke();
+
+  drawMiniPixelWeather(ctx, state.weather, 152, topY + 8, 4.9, pal);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 22px Outfit, sans-serif';
+  ctx.fillStyle = BASE.white;
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 152, topY + 66);
+
+  ctx.textAlign = 'left';
+  ctx.font = '600 21px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = BASE.white;
+  ctx.fillText(`${state.steps.toLocaleString()} 步`, 248, topY + 12);
+
+  ctx.font = '600 21px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.silver;
+  ctx.fillText(`电量 ${state.bat}%`, 248, topY + 42);
+
+  ctx.font = '500 17.5px Outfit, sans-serif';
+  ctx.fillStyle = BASE.soft;
+  ctx.fillText('日落 17:24', 248, topY + 70);
+}
+
+function drawCommonAOD(ctx, t, pal, isDotRing = false) {
+  if (isDotRing) {
+    for (let i = 0; i < 48; i += 2) {
+      const r = degToRad(hourToDeg(i * 0.5));
+      ctx.fillStyle = '#262B35';
+      ctx.beginPath();
+      ctx.arc(CX + Math.cos(r) * 210, CY + Math.sin(r) * 210, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    drawArc(ctx, CX, CY, 210, 0, 360, 1.8, '#232832', 'butt');
+  }
+  const nr = degToRad(hourToDeg(t.curH));
+  ctx.fillStyle = pal.dim;
+  ctx.beginPath();
+  ctx.arc(CX + Math.cos(nr) * 210, CY + Math.sin(nr) * 210, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.font = '500 112px Outfit, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#8F96A3';
+  ctx.fillText(t.h, CX - 15, CY - 10);
+  ctx.fillStyle = pal.dim;
+  ctx.beginPath();
+  ctx.arc(CX, CY - 26, 4.2, 0, Math.PI * 2);
+  ctx.arc(CX, CY + 6, 4.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8F96A3';
+  ctx.fillText(t.m, CX + 15, CY - 10);
+
+  ctx.textAlign = 'center';
+  ctx.font = '500 19px Outfit, sans-serif';
+  ctx.fillStyle = '#5D6470';
+  ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, CY + 64);
+}
+
+// =========================================================
+// STYLE 1: Rescued Centered Halo (Your Screenshot, All Bugs Fixed!)
+// =========================================================
+function drawStyle1CenteredHalo(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawCommonAOD(ctx, t, pal, false); ctx.restore(); return; }
+
+  drawClosedSmoothRing(ctx, t, pal, true);
+
+  // Compact borderless 9x7 pixel weather centered at top
+  drawMiniPixelWeather(ctx, state.weather, CX, 66, 5.2, pal);
+
+  // Weather + Date centered
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 22px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°  ·  ${t.month}/${t.day} ${t.wk}`, CX, 134);
+
+  // Pure Centered Zero-Overlap Hero Time
+  drawPrecisionTime(ctx, t, pal, { y: 224, size: 116, showInlineSec: false });
+
+  // Daylight Countdown
+  ctx.textAlign = 'center';
+  ctx.font = '500 20px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(getDaylightText(t.curH), CX, 314);
+
+  // Steps & Battery
+  ctx.font = '500 20px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.soft;
+  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  ${state.bat}%`, CX, 356);
+
+  ctx.restore();
+}
+
+// =========================================================
+// STYLE 2: 48-Dot Ring + Top Left/Right Split + Inline Seconds
+// =========================================================
+function drawStyle2DotTopSplit(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawCommonAOD(ctx, t, pal, true); ctx.restore(); return; }
+
+  drawClosedDotRing48(ctx, t, pal);
+
+  // Top Left: compact 9x7 borderless pixel weather
+  drawMiniPixelWeather(ctx, state.weather, 162, 86, 5.0, pal);
+
+  // Top Right: crisp Temp + Weather + Date
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 28px Outfit, sans-serif';
+  ctx.fillStyle = BASE.white;
+  ctx.fillText(`${state.temp}°`, 206, 96);
+  ctx.font = '600 20px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(WEATHER_LABELS[state.weather], 256, 98);
+
+  ctx.font = '500 19px Outfit, sans-serif';
+  ctx.fillStyle = BASE.soft;
+  ctx.fillText(`${t.month}月${t.day}日 ${t.wk}`, 206, 128);
+
+  // Center Hero Time + Inline Seconds
+  drawPrecisionTime(ctx, t, pal, { y: 222, size: 112, showInlineSec: true });
+
+  // Bottom Centered Countdown + Steps/Bat
+  ctx.textAlign = 'center';
+  ctx.font = '500 20px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(getDaylightText(t.curH), CX, 314);
+
+  ctx.font = '500 20px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.soft;
+  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  ${state.bat}%`, CX, 356);
+
+  ctx.restore();
+}
+
+// =========================================================
+// STYLE 3: Closed Ring + 60s Horizontal Light Bar + Lower Twin
+// =========================================================
+function drawStyle3BarSplit(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawCommonAOD(ctx, t, pal, false); ctx.restore(); return; }
+
+  drawClosedSmoothRing(ctx, t, pal, false);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 22px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(`${t.month}月${t.day}日  ·  ${t.wk}`, CX, 82);
+
+  drawPrecisionTime(ctx, t, pal, { y: 174, size: 118, showInlineSec: false });
+
+  // 60s Horizontal Light Bar
+  const barY = 248;
+  const bx0 = 104, bx1 = 314;
+  const ratio = t.secFloat / 60;
+  const curX = bx0 + (bx1 - bx0) * ratio;
+
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#2B303B';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(bx0, barY);
+  ctx.lineTo(bx1, barY);
+  ctx.stroke();
+
+  if (ratio > 0.005) {
+    ctx.strokeStyle = BASE.silver;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(bx0, barY);
+    ctx.lineTo(curX, barY);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(curX, barY, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.textAlign = 'left';
+  ctx.font = '600 17px "JetBrains Mono", monospace';
+  ctx.fillStyle = pal.accent;
+  ctx.fillText(`${t.s}s`, bx1 + 12, barY + 1);
+
+  drawLowerTwinZone(ctx, t, pal, 282);
+  ctx.restore();
+}
+
+// =========================================================
+// STYLE 4: Closed Ring + Inline Seconds + Lower Twin
+// =========================================================
+function drawStyle4ClassicSplit(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawCommonAOD(ctx, t, pal, false); ctx.restore(); return; }
+
+  drawClosedSmoothRing(ctx, t, pal, false);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 22px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(`${t.month}月${t.day}日  ·  ${t.wk}`, CX, 86);
+
+  drawPrecisionTime(ctx, t, pal, { y: 186, size: 112, showInlineSec: true });
+  drawLowerTwinZone(ctx, t, pal, 280);
+  ctx.restore();
+}
+
+// =========================================================
+// Boot & Controls
+// =========================================================
+const canvases = new Map();
+
+function setupCanvasHiDPI(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = SIZE * dpr;
+  canvas.height = SIZE * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function buildSwatches() {
+  const bar = document.getElementById('swatchBar');
+  ACCENTS.forEach((a, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'swatch' + (idx === 0 ? ' active' : '');
+    btn.innerHTML = `<span class="swatch-dot" style="--swatch-color:${a.accent}"></span><span>${a.name}</span>`;
+    btn.addEventListener('click', () => {
+      state.accentIdx = idx;
+      document.documentElement.style.setProperty('--accent', a.accent);
+      bar.querySelectorAll('.swatch').forEach((el, i) => el.classList.toggle('active', i === idx));
+    });
+    bar.appendChild(btn);
+  });
+}
+
+function buildGallery() {
+  const gallery = document.getElementById('gallery');
+  FACES.forEach(face => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-index">${face.code}</span>
+        <span class="card-tag">${face.tag}</span>
+      </div>
+      <div class="watch-stage">
+        <div class="watch-shell" title="点击放大到 1:1 真实 454×454 像素">
+          <div class="watch-screen-wrap"><canvas class="watch-canvas"></canvas></div>
+        </div>
+        <span class="scale-caption">Venu 4 45mm · 454×454 AMOLED</span>
+      </div>
+      <div class="card-info">
+        <h2 class="card-title">${face.title}</h2>
+        <p class="card-desc">${face.desc}</p>
+        <div class="chips">${face.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
+        <div class="card-actions">
+          <button class="btn-inspect">1:1 像素细看</button>
+          <button class="btn-fav">☆ 标记最爱</button>
+        </div>
+      </div>
+    `;
+    const ctx = setupCanvasHiDPI(card.querySelector('canvas'));
+    canvases.set(face.id, { face, ctx });
+
+    const open = () => openModal(face);
+    card.querySelector('.watch-shell').addEventListener('click', open);
+    card.querySelector('.btn-inspect').addEventListener('click', open);
+
+    const favBtn = card.querySelector('.btn-fav');
+    favBtn.addEventListener('click', () => {
+      if (state.likes.has(face.id)) {
+        state.likes.delete(face.id);
+        favBtn.classList.remove('liked');
+        favBtn.textContent = '☆ 标记最爱';
+      } else {
+        state.likes.add(face.id);
+        favBtn.classList.add('liked');
+        favBtn.textContent = '★ 已收藏';
+      }
+    });
+    gallery.appendChild(card);
+  });
+}
+
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalCtx = setupCanvasHiDPI(document.getElementById('modalCanvas'));
+
+function openModal(face) {
+  state.modalFaceId = face.id;
+  document.getElementById('modalIndex').textContent = `${face.code} · 454×454 真实像素`;
+  document.getElementById('modalTitle').textContent = face.title;
+  document.getElementById('modalDesc').textContent = face.desc;
+  document.getElementById('modalDetails').innerHTML = face.details
+    .map(d => `<li><strong>${d.k}</strong>${d.v}</li>`)
+    .join('');
+  modalBackdrop.classList.add('open');
+}
+
+function closeModal() {
+  state.modalFaceId = null;
+  modalBackdrop.classList.remove('open');
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.querySelectorAll('#weatherGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.weather = btn.dataset.weather;
+    document.querySelectorAll('#weatherGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.querySelectorAll('#scaleGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const isReal = btn.dataset.scale === 'real';
+    document.body.classList.toggle('real-scale', isReal);
+    document.querySelectorAll('#scaleGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.querySelectorAll('#modeGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll('#modeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.getElementById('toggleSimBtn').addEventListener('click', () => {
+  document.getElementById('simPanel').classList.toggle('open');
+});
+
+function bindSlider(id, key, labelId, fmt) {
+  const input = document.getElementById(id);
+  const label = document.getElementById(labelId);
+  input.addEventListener('input', () => {
+    state[key] = Number(input.value);
+    label.textContent = fmt(state[key]);
+  });
+}
+
+bindSlider('inHour', 'simHour', 'valHour', v => v < 0 ? '实时' : `${String(v).padStart(2, '0')}:xx`);
+bindSlider('inTemp', 'temp', 'valTemp', v => `${v}°C`);
+bindSlider('inBat', 'bat', 'valBat', v => `${v}%`);
+bindSlider('inSteps', 'steps', 'valSteps', v => v.toLocaleString());
+
+function tick() {
+  const t = getTimeParts();
+  const pal = getAccent();
+  const aod = state.mode === 'aod';
+
+  canvases.forEach(({ face, ctx }) => face.render(ctx, t, pal, aod));
+  if (state.modalFaceId) {
+    const found = canvases.get(state.modalFaceId);
+    if (found) found.face.render(modalCtx, t, pal, aod);
+  }
+  requestAnimationFrame(tick);
+}
+
+buildSwatches();
+buildGallery();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

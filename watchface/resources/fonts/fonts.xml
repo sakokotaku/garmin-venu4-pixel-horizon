@@ -1,0 +1,7 @@
+<fonts>
+    <font id="Time134" filename="time_134.fnt" antialias="true" />
+    <font id="Time116" filename="time_116.fnt" antialias="true" />
+    <font id="Sec28" filename="sec_28.fnt" antialias="true" />
+    <font id="Ui24" filename="ui_24.fnt" antialias="true" />
+    <font id="Ui20" filename="ui_20.fnt" antialias="true" />
+</fonts>

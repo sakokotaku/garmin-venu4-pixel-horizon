@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Garmin Venu 4 (45mm) · 反骨实验实验室（6 个打破常规的纯电子表盘）</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23000' stroke='%23FF5A26' stroke-width='4'/%3E%3Cpath d='M4 32 A28 28 0 0 1 60 32 Z' fill='%23EEF1F6'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-page: #0b0c0f;
+    --bg-surface: #13151b;
+    --bg-surface-2: #1c2029;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(255, 255, 255, 0.22);
+    --text-primary: #f4f5f7;
+    --text-secondary: #9299a6;
+    --text-muted: #656c78;
+    --accent: #FF5A26;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+    --watch-size: 312px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.real-scale { --watch-size: 162px; }
+
+  .container {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero p {
+    color: var(--text-secondary);
+    max-width: 74ch;
+    font-size: 14.5px;
+  }
+
+  .nav-link {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    padding: 8px 15px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .nav-link:hover {
+    border-color: var(--border-hover);
+    background: #252a36;
+  }
+
+  /* Control Bar */
+  .controls {
+    position: sticky;
+    top: 14px;
+    z-index: 40;
+    background: rgba(19, 21, 27, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .control-label { font-size: 12.5px; color: var(--text-secondary); font-weight: 500; }
+  .swatches { display: flex; gap: 8px; align-items: center; }
+
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    background: var(--swatch-color);
+  }
+
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22); }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 3px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+
+  .seg-btn.active { background: var(--bg-surface-2); color: var(--text-primary); }
+
+  .toggle-drawer-btn {
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .toggle-drawer-btn:hover { border-color: var(--border-hover); }
+
+  .sim-panel {
+    width: 100%;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 2px;
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px 20px;
+  }
+
+  .sim-panel.open { display: grid; }
+  .slider-item { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+  .slider-head strong { color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+  .slider-item input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* Gallery Grid */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .card:hover { transform: translateY(-3px); border-color: var(--border-hover); }
+
+  .card-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .card-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+  }
+
+  .card-tag { font-size: 12px; color: var(--text-secondary); }
+
+  .watch-stage {
+    min-height: 326px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    gap: 10px;
+  }
+
+  body.real-scale .watch-stage { min-height: 196px; }
+
+  .watch-shell {
+    position: relative;
+    width: var(--watch-size);
+    height: var(--watch-size);
+    border-radius: 50%;
+    padding: calc(var(--watch-size) * 0.04);
+    background: linear-gradient(145deg, #343841 0%, #15171c 50%, #2a2e36 100%);
+    box-shadow:
+      0 20px 42px rgba(0, 0, 0, 0.72),
+      inset 0 1px 2px rgba(255, 255, 255, 0.16),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.8);
+    cursor: pointer;
+    transition: width 0.25s ease, height 0.25s ease, transform 0.2s ease;
+  }
+
+  .watch-shell:hover { transform: scale(1.02); }
+
+  .watch-shell::before,
+  .watch-shell::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    width: 6px;
+    height: 12%;
+    background: linear-gradient(180deg, #474c58, #20232a);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .watch-shell::before { top: 23%; transform: rotate(-22deg); }
+  .watch-shell::after { bottom: 23%; transform: rotate(22deg); }
+
+  .watch-screen-wrap {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #000000;
+  }
+
+  .watch-canvas { width: 100%; height: 100%; display: block; }
+  .scale-caption { font-size: 11.5px; font-family: 'JetBrains Mono', monospace; color: var(--text-muted); }
+
+  .card-info { width: 100%; }
+  .card-title { font-size: 18.5px; font-weight: 600; margin-bottom: 6px; }
+  .card-desc { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px; min-height: 46px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip { font-size: 11.5px; color: #c4cad5; background: rgba(255, 255, 255, 0.05); padding: 3px 9px; border-radius: var(--radius-pill); }
+
+  .card-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-inspect {
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    color: var(--text-primary);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-inspect:hover { background: rgba(255, 255, 255, 0.08); }
+
+  .btn-fav {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-fav.liked { border-color: var(--accent); color: var(--accent); }
+
+  /* 1:1 Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 7, 10, 0.88);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hover);
+    border-radius: 24px;
+    max-width: 920px;
+    width: 100%;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+    align-items: center;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    font-size: 18px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .modal-watch { --watch-size: 476px; width: 476px; height: 476px; padding: 11px; margin: 0; cursor: default; }
+  .modal-watch:hover { transform: none; }
+  .modal-meta h2 { font-size: 23px; margin-bottom: 8px; }
+  .modal-meta p { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; }
+  .modal-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .modal-list li { font-size: 13.5px; color: #d6dbe5; background: rgba(255, 255, 255, 0.035); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); }
+  .modal-list li strong { color: var(--accent); display: block; font-size: 12px; margin-bottom: 2px; }
+
+  @media (max-width: 1080px) {
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 760px) {
+    .gallery { grid-template-columns: 1fr; }
+    .modal { grid-template-columns: 1fr; justify-items: center; max-height: 92vh; overflow-y: auto; }
+    .modal-watch { width: min(340px, 80vw); height: min(340px, 80vw); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div>
+      <div class="hero-badge">EXPERIMENTAL LAB · 彻底打破“外环 + 居中三段式”</div>
+      <h1>反骨实验实验室 —— 6 个更狠、更有记忆点的纯电子方向</h1>
+      <p>完全保留你的底线：<strong>零拟物/零指针/零写实图</strong>、<strong>只留国际橙红与极简白</strong>、<strong>只展示时间/日期/天气/步数/电量</strong>，且全部 100% 可在 Venu 4 真机实现。这一次故意放弃稳妥安全牌，用反色切分、全屏 LED 点阵、出血巨字、日食偏心与半屏像素天空彻底撕掉“中规中矩”。</p>
+    </div>
+    <a class="nav-link" href="index.html">查看四合一现行版 →</a>
+  </header>
+
+  <section class="controls" aria-label="控制栏">
+    <div class="control-group">
+      <span class="control-label">高对比配色</span>
+      <div class="swatches" id="swatchBar"></div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">天气</span>
+      <div class="seg-group" id="weatherGroup">
+        <button class="seg-btn" data-weather="sunny">晴</button>
+        <button class="seg-btn active" data-weather="cloudy">多云</button>
+        <button class="seg-btn" data-weather="rain">小雨</button>
+        <button class="seg-btn" data-weather="night">晴夜</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">观感尺寸</span>
+      <div class="seg-group" id="scaleGroup">
+        <button class="seg-btn active" data-scale="detail">放大审稿</button>
+        <button class="seg-btn" data-scale="real">真机 ~35mm 实感</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">屏幕</span>
+      <div class="seg-group" id="modeGroup">
+        <button class="seg-btn active" data-mode="active">亮屏</button>
+        <button class="seg-btn" data-mode="aod">AOD</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <button class="toggle-drawer-btn" id="toggleSimBtn">模拟时间 / 数据</button>
+    </div>
+
+    <div class="sim-panel" id="simPanel">
+      <div class="slider-item">
+        <div class="slider-head"><span>模拟时间(时)</span><strong id="valHour">实时</strong></div>
+        <input type="range" id="inHour" min="-1" max="23" value="-1" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>实时气温</span><strong id="valTemp">22°C</strong></div>
+        <input type="range" id="inTemp" min="-5" max="38" value="22" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>手表电量</span><strong id="valBat">84%</strong></div>
+        <input type="range" id="inBat" min="5" max="100" value="84" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>今日步数</span><strong id="valSteps">6,840</strong></div>
+        <input type="range" id="inSteps" min="0" max="12000" step="120" value="6840" />
+      </div>
+    </div>
+  </section>
+
+  <main class="gallery" id="gallery"></main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div class="watch-shell modal-watch">
+      <div class="watch-screen-wrap"><canvas class="watch-canvas" id="modalCanvas"></canvas></div>
+    </div>
+    <div class="modal-meta">
+      <span class="card-index" id="modalIndex" style="display:inline-block;margin-bottom:10px;"></span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <ul class="modal-list" id="modalDetails"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const ACCENTS = [
+  { id: 'orange', name: '国际橙红',   accent: '#FF5A26', dim: '#7A3219' },
+  { id: 'mono',   name: '纯粹极简白', accent: '#FFFFFF', dim: '#6E7582' }
+];
+
+const BASE = {
+  white: '#F7F8FA',
+  silver: '#D4DAE4',
+  soft: '#9EA7B5',
+  lightSlab: '#EEF1F6',
+  darkInk: '#0B0D11',
+  tile: '#171A22',
+  dimDot: '#232833',
+  divider: '#2B313D'
+};
+
+const WEATHER_LABELS = {
+  sunny:  '晴',
+  cloudy: '多云',
+  rain:   '小雨',
+  night:  '晴夜'
+};
+
+// 9x7 borderless mini pixel weather sprites
+const PIXEL_WEATHER_9X7 = {
+  sunny: [
+    '000020000',
+    '010000010',
+    '000121000',
+    '201222102',
+    '000121000',
+    '010000010',
+    '000020000'
+  ],
+  cloudy: [
+    '000002000',
+    '000022200',
+    '001102000',
+    '011111000',
+    '111111110',
+    '111111111',
+    '011111110'
+  ],
+  rain: [
+    '001111000',
+    '011111100',
+    '111111110',
+    '011111100',
+    '000000000',
+    '002020200',
+    '020202000'
+  ],
+  night: [
+    '000111000',
+    '001100020',
+    '011000000',
+    '011000000',
+    '011000100',
+    '001100000',
+    '000111100'
+  ]
+};
+
+// Custom 5x7 Hardware LED Dot-Matrix Digits (0-9) for Experiment 02
+const MATRIX_DIGITS_5X7 = {
+  '0': ['01110','10001','10011','10101','11001','10001','01110'],
+  '1': ['00100','01100','00100','00100','00100','00100','01110'],
+  '2': ['01110','10001','00001','00110','01000','10000','11111'],
+  '3': ['01110','10001','00001','00110','00001','10001','01110'],
+  '4': ['00010','00110','01010','10010','11111','00010','00010'],
+  '5': ['11111','10000','11110','00001','00001','10001','01110'],
+  '6': ['01110','10000','11110','10001','10001','10001','01110'],
+  '7': ['11111','00001','00010','00100','01000','01000','01000'],
+  '8': ['01110','10001','10001','01110','10001','10001','01110'],
+  '9': ['01110','10001','10001','01111','00001','00001','01110']
+};
+
+const FACES = [
+  {
+    id: 'horizon-flood',
+    code: '实验 01',
+    tag: '黑白光潮 · 反色切分数字',
+    title: 'Horizon Flood · 昼夜切分屏',
+    desc: '彻底扔掉外圈线条！整块屏幕被一条随昼夜缓缓起伏的地平线劈成“亮白/纯黑”两半，巨型数字直接横跨交界线形成黑白反色切分，狠感十足。',
+    chips: ['黑白反色切分巨字', '切线随昼夜位置微移', '纯真机 dc.setClip 可行', '零边框零圆环'],
+    details: [
+      { k: '视觉突破点', v: '利用 OLED 纯黑特性制造极强的“平面海报裁切感”：上半块亮底黑字、下半块纯黑亮字，数字被地平线直接切开反色。' },
+      { k: '真机可行性', v: '100% 原生支持：佳明 Monkey C 的 dc.setClip() 可用两次裁切轻松画出完全一致的硬核反色字。' },
+      { k: 'AOD 安全处理', v: '息屏常亮时自动撤掉大面积亮白块，只留一根暗灰水平切线与弱光空心感数字，绝不耗电烧屏。' }
+    ],
+    render: drawHorizonFlood
+  },
+  {
+    id: 'led-matrix',
+    code: '实验 02',
+    tag: '全屏圆点阵 · Nothing / 硬件仪',
+    title: 'Giant Matrix · 全点阵 LED',
+    desc: '连大号时间都不用传统矢量字！用自研 5×7 精密圆点点阵一笔一划点亮 HH:MM，外圈配 60 颗秒脉冲圆点，从头到脚透着硬核电子仪器味。',
+    chips: ['全自研 5×7 点阵数字', '外圈 60 秒 LED 脉冲环', '同源像素天气矩阵', '绝无矢量字体平庸感'],
+    details: [
+      { k: '视觉突破点', v: '如果传统无衬线字怎么改都像“手机锁屏”，那就干脆用纯硬件 LED 圆点构成所有数字，辨识度瞬间拉到满分。' },
+      { k: '真机可行性', v: '每个数字只有 35 个坐标点（或切为专用点阵 BMFont），Venu 4 渲染速度极快且极其省电。' },
+      { k: '交互观感', v: '外圈 60 颗小圆点每秒按真实秒数点亮一格（非旋转，稳稳推进），把时间流逝变成真实的电子脉冲。' }
+    ],
+    render: drawGiantMatrix
+  },
+  {
+    id: 'edge-bleed',
+    code: '实验 03',
+    tag: '出血巨字 · 极简雕塑张力',
+    title: 'Edge-Bleed · 贴边巨构',
+    desc: '把 142px 超粗横向巨字狠狠撑到几乎贴满 454px 圆屏左右边缘，只靠巨型字形体量与一根粗壮 60 秒横杠建立压倒性气场，上下月牙顺带承接天气与步数。',
+    chips: ['142px 贴边巨构时间', '8.8mm 真机最震撼字高', '粗壮 60 秒线性条', '强对比海报感'],
+    details: [
+      { k: '视觉突破点', v: '为什么之前觉得“中规中矩”？因为大家都在安全区里小心翼翼居中排字。把数字放大到逼近物理边框，圆屏瞬间产生工业雕塑感。' },
+      { k: '真机可读性', v: '在 Venu 4 45mm 实体屏幕上高达近 9mm，哪怕跑步晃动或余光一扫也绝对清晰。' },
+      { k: '真机可行性', v: '通过重切一枚 142px Outfit Bold 位图字体即可在 Venu 4 原生满帧输出。' }
+    ],
+    render: drawEdgeBleed
+  },
+  {
+    id: 'eclipse-orbit',
+    code: '实验 04',
+    tag: '偏心日食 · 破对称几何构图',
+    title: 'Eclipse Orbit · 偏心日食环',
+    desc: '彻底打破“居中对称”强迫症！把 24h 昼夜轨道偏心放在左上角，一颗实心包豪斯太阳沿轨道运行，右上方顺势排布天气日期，下方大字稳稳压住重心。',
+    chips: ['非对称偏心 24h 轨道', '包豪斯实心日食球', '打破居中模板感', '空间错落有呼吸'],
+    details: [
+      { k: '视觉突破点', v: '放弃传统圆心嵌套，用偏心大圆 + 右上文字留白 + 中下大数字组成非对称平衡，像一枚现代建筑装置。' },
+      { k: '防遮挡校准', v: '轨道外径与右上文字、下方大数字经过严格坐标校核，任何日期和天气下都不会互相碰撞。' },
+      { k: '真机可行性', v: '纯矢量 `drawCircle` / `drawArc` + `fillCircle`，Venu 4 上丝滑抗锯齿渲染。' }
+    ],
+    render: drawEclipseOrbit
+  },
+  {
+    id: 'split-flap',
+    code: '实验 05',
+    tag: '纯平翻页牌 · 博朗/车站电子牌',
+    title: 'Flat Split-Flap · 电子翻页牌',
+    desc: '把机场/博朗经典翻页时钟做纯平无阴影极简化：4 枚深石墨暗块横跨屏幕，被中间一条 3px 纯黑缝隙干净劈开，下方嵌着 10 格分段式工业电池条。',
+    chips: ['纯平 2D 翻页切缝', '四枚独立数字块', '10 格 LED 电池条', '冷静工业器物感'],
+    details: [
+      { k: '视觉突破点', v: '坚持零 3D 高光、零拟物金属框，只保留“中线 3px 切缝 + 4 块深石墨衬底”这种最纯粹的电子指示牌特征。' },
+      { k: '细节质感', v: '底部电量用 10 颗实体方格 LED 表达（每格 10%），读数直觉、硬件感极强。' },
+      { k: '真机可行性', v: '`fillRoundedRectangle` + `fillRectangle` 中线遮罩，零性能开销。' }
+    ],
+    render: drawSplitFlap
+  },
+  {
+    id: 'pixel-sky',
+    code: '实验 06',
+    tag: '1-Bit 像素气象天幕 · 半屏动态',
+    title: '1-Bit Sky · 半屏像素天幕',
+    desc: '彻底释放“电子像素画”魅力！把上半圆做成一块纯粹的 1-Bit 单色像素气象画布——晴天射线微闪、多云缓缓飘动、小雨滴步进落下、晴夜星月闪烁（点上方切换天气看变化！）。',
+    chips: ['半屏 1-Bit 动态像素画', '1Hz 步进动画省电同频', '绝非写实贴图', 'Playdate 掌机灵魂'],
+    details: [
+      { k: '视觉突破点', v: '回应你说的“唯独能接受电子状态小像素画”——不再把像素缩在角落当图标，而是干脆用半块屏幕当一块 1-Bit 电子气象小画框。' },
+      { k: '100% 真机同频', v: '所有动态严格按每秒 1 步（1Hz）步进，正好契合佳明 Venu 4 亮屏每秒一次的刷新机制，零额外耗电。' },
+      { k: '交互测试', v: '点击上方控制栏的「晴 / 多云 / 小雨 / 晴夜」，立刻能看到上半屏整个像素天幕切换成不同动态场景。' }
+    ],
+    render: drawPixelSky
+  }
+];
+
+const state = {
+  accentIdx: 0,
+  weather: 'cloudy',
+  mode: 'active',
+  simHour: -1,
+  temp: 22,
+  bat: 84,
+  steps: 6840,
+  likes: new Set(),
+  modalFaceId: null
+};
+
+const SIZE = 454;
+const CX = 227;
+const CY = 227;
+
+function getAccent() { return ACCENTS[state.accentIdx]; }
+
+function getTimeParts() {
+  const now = new Date();
+  const hours = state.simHour >= 0 ? state.simHour : now.getHours();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
+  const secFloat = seconds + now.getMilliseconds() / 1000;
+  const h = String(hours).padStart(2, '0');
+  const m = String(minutes).padStart(2, '0');
+  const s = String(seconds).padStart(2, '0');
+  const weeks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  return {
+    h, m, s, hours, minutes, seconds, secFloat,
+    curH: hours + minutes / 60,
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+    wk: weeks[now.getDay()]
+  };
+}
+
+function degToRad(d) { return (d - 90) * Math.PI / 180; }
+function hourToDeg(h) { return (h / 24) * 360 + 180; }
+
+function clearWatch(ctx) {
+  ctx.save();
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(CX, CY, CX, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.clip();
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function drawArc(ctx, cx, cy, r, startDeg, endDeg, width, color, cap = 'round') {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = cap;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, degToRad(startDeg), degToRad(endDeg), endDeg < startDeg);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMiniPixelWeather(ctx, weatherKey, centerX, topY, pitch, pal, whiteColor = BASE.white) {
+  const grid = PIXEL_WEATHER_9X7[weatherKey];
+  const cols = 9, rows = 7;
+  const ox = centerX - ((cols - 1) * pitch) / 2;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ch = grid[r][c];
+      if (ch === '0') continue;
+      const px = ox + c * pitch;
+      const py = topY + r * pitch;
+      ctx.fillStyle = ch === '2' ? pal.accent : whiteColor;
+      ctx.beginPath();
+      ctx.arc(px, py, pitch * (ch === '2' ? 0.39 : 0.36), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawPrecisionTime(ctx, t, colonX, y, size, gap, dotCol, textCol, fontFamily = 'Outfit, sans-serif') {
+  ctx.font = `700 ${size}px ${fontFamily}`;
+  ctx.textBaseline = 'middle';
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = textCol;
+  ctx.fillText(t.h, colonX - gap, y);
+
+  const dotR = Math.max(4, size * 0.044);
+  const dotOff = size * 0.165;
+  ctx.fillStyle = dotCol;
+  ctx.beginPath();
+  ctx.arc(colonX, y - dotOff, dotR, 0, Math.PI * 2);
+  ctx.arc(colonX, y + dotOff, dotR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = textCol;
+  ctx.fillText(t.m, colonX + gap, y);
+}
+
+// =========================================================
+// EXP 01: Horizon Flood (Black/White Split Inverted Typography)
+// =========================================================
+function drawHorizonFlood(ctx, t, pal, aod) {
+  clearWatch(ctx);
+
+  // Split height tracks time-of-day softly between 188 (noon) and 220 (midnight)
+  const splitY = Math.round(188 + (Math.abs(12 - t.curH) / 12) * 32);
+  const colonX = 204;
+  const timeY = 204;
+  const timeSize = 118;
+  const gap = 15;
+
+  if (aod) {
+    // Low-power AOD: pure black + hairline split + dimmed time (zero large white slab!)
+    ctx.strokeStyle = '#252932';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(46, splitY);
+    ctx.lineTo(408, splitY);
+    ctx.stroke();
+
+    drawPrecisionTime(ctx, t, CX, CY - 8, 112, 15, pal.dim, '#7E8592');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '500 19px Outfit, sans-serif';
+    ctx.fillStyle = '#565D68';
+    ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, CY + 66);
+    ctx.restore();
+    return;
+  }
+
+  // 1. Upper Daylight Slab (crisp light surface)
+  ctx.fillStyle = BASE.lightSlab;
+  ctx.fillRect(0, 0, SIZE, splitY);
+
+  // Upper metadata in crisp black ink
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 20px Outfit, sans-serif';
+  ctx.fillStyle = BASE.darkInk;
+  ctx.fillText(`${t.month}月${t.day}日 · ${t.wk}   /   ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, 102);
+
+  // Accent color safe on light background (if mono white selected, use black ink for colon upper dot)
+  const lightDotCol = pal.id === 'mono' ? BASE.darkInk : pal.accent;
+
+  // 2. Top-clipped black numerals above splitY
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, SIZE, splitY);
+  ctx.clip();
+  drawPrecisionTime(ctx, t, colonX, timeY, timeSize, gap, lightDotCol, BASE.darkInk);
+  ctx.restore();
+
+  // 3. Bottom-clipped crisp white numerals below splitY
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, splitY, SIZE, SIZE - splitY);
+  ctx.clip();
+  drawPrecisionTime(ctx, t, colonX, timeY, timeSize, gap, pal.accent, '#FFFFFF');
+  ctx.restore();
+
+  // 4. Right-side quiet seconds tucked strictly on black half below splitY (legible in all themes!)
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(372, splitY + 18, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillStyle = pal.accent;
+  ctx.fillText(t.s, 381, splitY + 19);
+
+  // 5. Lower black zone clean stats
+  ctx.textAlign = 'center';
+  ctx.font = '600 21px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.silver;
+  ctx.fillText(`${state.steps.toLocaleString()} 步   ·   电量 ${state.bat}%`, CX, 336);
+
+  ctx.restore();
+}
+
+// =========================================================
+// EXP 02: Giant Matrix (Custom 5x7 Hardware LED Digit Matrix + 60s Dot Ring)
+// =========================================================
+function drawMatrixDigit(ctx, ch, ox, oy, pitch, dotR, color) {
+  const mat = MATRIX_DIGITS_5X7[ch];
+  if (!mat) return;
+  ctx.fillStyle = color;
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 5; c++) {
+      if (mat[r][c] === '1') {
+        ctx.beginPath();
+        ctx.arc(ox + c * pitch, oy + r * pitch, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function drawGiantMatrix(ctx, t, pal, aod) {
+  clearWatch(ctx);
+
+  const pitch = 10.5;
+  const dotR = 3.9;
+  const digitW = 4 * pitch; // 42px center-to-center
+  const digitH = 6 * pitch; // 63px center-to-center
+  const innerGap = 14;
+  const colonGap = 18;
+  const topY = Math.round(CY - digitH / 2 - 4);
+
+  if (aod) {
+    // AOD: muted matrix digits only + date/temp
+    const col = '#7C8390';
+    drawMatrixDigit(ctx, t.h[0], CX - colonGap - digitW * 2 - innerGap, topY, pitch, 3.2, col);
+    drawMatrixDigit(ctx, t.h[1], CX - colonGap - digitW, topY, pitch, 3.2, col);
+    drawMatrixDigit(ctx, t.m[0], CX + colonGap, topY, pitch, 3.2, col);
+    drawMatrixDigit(ctx, t.m[1], CX + colonGap + digitW + innerGap, topY, pitch, 3.2, col);
+    ctx.fillStyle = pal.dim;
+    ctx.beginPath();
+    ctx.arc(CX, topY + 2 * pitch, 3.5, 0, Math.PI * 2);
+    ctx.arc(CX, topY + 4 * pitch, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '500 19px Outfit, sans-serif';
+    ctx.fillStyle = '#555C68';
+    ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, 314);
+    ctx.restore();
+    return;
+  }
+
+  // 1. Outer 60-second LED dot ring (0..sec lit, current second in accent, no spinning!)
+  for (let s = 0; s < 60; s++) {
+    const rad = degToRad(s * 6);
+    const px = CX + Math.cos(rad) * 210;
+    const py = CY + Math.sin(rad) * 210;
+    if (s === t.seconds) {
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (s < t.seconds) {
+      ctx.fillStyle = '#B8C0CC';
+      ctx.beginPath();
+      ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = BASE.dimDot;
+      ctx.beginPath();
+      ctx.arc(px, py, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 2. Upper mini pixel weather + crisp temp
+  drawMiniPixelWeather(ctx, state.weather, CX, 70, 4.8, pal);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 22px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, 134);
+
+  // 3. Full LED Dot-Matrix HH:MM
+  drawMatrixDigit(ctx, t.h[0], CX - colonGap - digitW * 2 - innerGap, topY, pitch, dotR, BASE.white);
+  drawMatrixDigit(ctx, t.h[1], CX - colonGap - digitW, topY, pitch, dotR, BASE.white);
+  drawMatrixDigit(ctx, t.m[0], CX + colonGap, topY, pitch, dotR, BASE.white);
+  drawMatrixDigit(ctx, t.m[1], CX + colonGap + digitW + innerGap, topY, pitch, dotR, BASE.white);
+
+  // Colon dots aligned to matrix rows 2 & 4
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(CX, topY + 2 * pitch, 4.3, 0, Math.PI * 2);
+  ctx.arc(CX, topY + 4 * pitch, 4.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 4. Lower date + steps/battery
+  ctx.font = '600 20px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(`${t.month}月${t.day}日 · ${t.wk}`, CX, 310);
+
+  ctx.font = '500 20px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.soft;
+  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  ${state.bat}%`, CX, 352);
+
+  ctx.restore();
+}
+
+// =========================================================
+// EXP 03: Edge-Bleed Giant (Massive 142px Numerals + Bold 60s Bar)
+// =========================================================
+function drawEdgeBleed(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) {
+    drawPrecisionTime(ctx, t, CX, CY - 8, 124, 15, pal.dim, '#7E8592');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '500 19px Outfit, sans-serif';
+    ctx.fillStyle = '#565D68';
+    ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, CY + 68);
+    ctx.restore();
+    return;
+  }
+
+  // Top crescent: mini pixel weather + text centered together
+  ctx.font = '600 21px Outfit, sans-serif';
+  const topStr = `${WEATHER_LABELS[state.weather]} ${state.temp}°  ·  ${t.month}/${t.day} ${t.wk}`;
+  const tw = ctx.measureText(topStr).width;
+  const glyphW = 38;
+  const totalW = glyphW + 10 + tw;
+  const sx = CX - totalW / 2;
+  drawMiniPixelWeather(ctx, state.weather, sx + glyphW / 2, 62, 4.4, pal);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(topStr, sx + glyphW + 10, 77);
+
+  // Monumental 140px Edge-to-Edge Numerals
+  drawPrecisionTime(ctx, t, CX, 206, 140, 14, pal.accent, BASE.white);
+
+  // Bold 6px 60-Second Linear Bar directly anchoring the giant type
+  const barY = 296;
+  const bx0 = 96, bx1 = 310;
+  const curX = bx0 + (bx1 - bx0) * (t.secFloat / 60);
+
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#252932';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(bx0, barY);
+  ctx.lineTo(bx1, barY);
+  ctx.stroke();
+
+  if (curX > bx0 + 2) {
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(bx0, barY);
+    ctx.lineTo(curX, barY);
+    ctx.stroke();
+  }
+
+  ctx.textAlign = 'left';
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillStyle = BASE.white;
+  ctx.fillText(t.s, bx1 + 14, barY + 1);
+
+  // Bottom crescent stats
+  ctx.textAlign = 'center';
+  ctx.font = '600 21px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.silver;
+  ctx.fillText(`${state.steps.toLocaleString()} 步   ·   电量 ${state.bat}%`, CX, 352);
+
+  ctx.restore();
+}
+
+// =========================================================
+// EXP 04: Eclipse Orbit (Asymmetric Off-Center 24h Ring + Bauhaus Sun Orb)
+// =========================================================
+function drawEclipseOrbit(ctx, t, pal, aod) {
+  clearWatch(ctx);
+
+  const ox = 166;
+  const oy = 132;
+  const or = 90;
+
+  if (aod) {
+    drawArc(ctx, ox, oy, or, 0, 360, 2, '#222630', 'butt');
+    const nr = degToRad(hourToDeg(t.curH));
+    ctx.fillStyle = pal.dim;
+    ctx.beginPath();
+    ctx.arc(ox + Math.cos(nr) * or, oy + Math.sin(nr) * or, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawPrecisionTime(ctx, t, CX, 268, 102, 13, pal.dim, '#7E8592', '"Space Grotesk", Outfit, sans-serif');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '500 19px Outfit, sans-serif';
+    ctx.fillStyle = '#565D68';
+    ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, 348);
+    ctx.restore();
+    return;
+  }
+
+  // 1. Off-center 24h daylight orbit (upper-left)
+  drawArc(ctx, ox, oy, or, 0, 360, 4.5, '#343B48', 'butt');
+  drawArc(ctx, ox, oy, or, hourToDeg(6.8), hourToDeg(17.4), 6, '#EEF2F8', 'round');
+
+  // Bold Bauhaus solid accent sun orb riding the orbit
+  const nowRad = degToRad(hourToDeg(t.curH));
+  const sx = ox + Math.cos(nowRad) * or;
+  const sy = oy + Math.sin(nowRad) * or;
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(sx, sy, 10.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mini pixel weather nestled cleanly inside the off-center eclipse circle!
+  drawMiniPixelWeather(ctx, state.weather, ox, oy - 16, 4.8, pal);
+
+  // 2. Upper-right open negative space: Date & Weather right-aligned cleanly
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 21px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(`${t.month}/${t.day}`, 376, 98);
+  ctx.fillText(t.wk, 376, 128);
+
+  ctx.font = '700 24px Outfit, sans-serif';
+  ctx.fillStyle = BASE.white;
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 382, 166);
+
+  // 3. Counterbalanced lower-center Hero Time + inline seconds
+  drawPrecisionTime(ctx, t, CX - 14, 270, 106, 14, pal.accent, BASE.white, '"Space Grotesk", Outfit, sans-serif');
+  ctx.font = '700 106px "Space Grotesk", Outfit, sans-serif';
+  const minWidth = ctx.measureText(t.m).width;
+  ctx.textAlign = 'left';
+  ctx.font = '600 24px "JetBrains Mono", monospace';
+  ctx.fillStyle = pal.accent;
+  ctx.fillText(t.s, (CX - 14) + 14 + minWidth + 8, 290);
+
+  // 4. Bottom calm footer
+  ctx.textAlign = 'center';
+  ctx.font = '600 20px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.silver;
+  ctx.fillText(`${state.steps.toLocaleString()} 步   ·   电量 ${state.bat}%`, CX, 354);
+
+  ctx.restore();
+}
+
+// =========================================================
+// EXP 05: Flat Split-Flap (Pure 2D Industrial Flap Tiles + 10-Bar Battery)
+// =========================================================
+function drawSplitFlap(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) {
+    drawPrecisionTime(ctx, t, CX, CY - 8, 108, 15, pal.dim, '#7E8592');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '500 19px Outfit, sans-serif';
+    ctx.fillStyle = '#565D68';
+    ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, CY + 66);
+    ctx.restore();
+    return;
+  }
+
+  // Top Header with tiny accent square
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 21px Outfit, sans-serif';
+  const headerStr = `${t.month}月${t.day}日 ${t.wk}  ·  ${WEATHER_LABELS[state.weather]} ${state.temp}°`;
+  const hw = ctx.measureText(headerStr).width;
+  const startX = CX - (hw + 16) / 2;
+  ctx.fillStyle = pal.accent;
+  ctx.fillRect(startX, 91, 8, 8);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(headerStr, startX + 18, 96);
+
+  // 4 Flat Graphite Flap Tiles (zero 3D bevels/shadows)
+  const tw = 74, th = 104, gap = 8, colonW = 36;
+  const totalW = tw * 4 + gap * 2 + colonW; // 348px
+  const left = CX - totalW / 2;
+  const tileY = 148;
+  const midY = tileY + th / 2; // 200
+
+  const tiles = [
+    { x: left, ch: t.h[0] },
+    { x: left + tw + gap, ch: t.h[1] },
+    { x: left + tw * 2 + gap + colonW, ch: t.m[0] },
+    { x: left + tw * 3 + gap * 2 + colonW, ch: t.m[1] }
+  ];
+
+  tiles.forEach(tl => {
+    roundRectPath(ctx, tl.x, tileY, tw, th, 10);
+    ctx.fillStyle = BASE.tile;
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 80px Outfit, sans-serif';
+    ctx.fillStyle = BASE.white;
+    ctx.fillText(tl.ch, tl.x + tw / 2, midY + 2);
+  });
+
+  // Stark 3px pure black horizontal split-flap cut line across all 4 tiles
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(left - 2, midY - 1.5, totalW + 4, 3);
+
+  // Crisp accent colon dots between hour tiles and minute tiles
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(CX, midY - 16, 4.5, 0, Math.PI * 2);
+  ctx.arc(CX, midY + 16, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Lower industrial LED telemetry row (y = 294)
+  // Left: 10-segment battery LED bar + %
+  const segCount = 10;
+  const filledSegs = Math.max(1, Math.round((state.bat / 100) * segCount));
+  const segStartX = 96;
+  for (let i = 0; i < segCount; i++) {
+    ctx.fillStyle = i < filledSegs ? (state.bat <= 20 ? pal.accent : BASE.white) : BASE.dimDot;
+    ctx.fillRect(segStartX + i * 9, 286, 6, 16);
+  }
+  ctx.textAlign = 'left';
+  ctx.font = '600 20px "JetBrains Mono", monospace';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.silver;
+  ctx.fillText(`${state.bat}%`, segStartX + 94, 295);
+
+  // Right: Steps
+  ctx.textAlign = 'right';
+  ctx.font = '600 20px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = BASE.white;
+  ctx.fillText(`${state.steps.toLocaleString()} 步`, 360, 295);
+
+  // Bottom quiet digital seconds
+  ctx.textAlign = 'center';
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillStyle = pal.accent;
+  ctx.fillText(`:${t.s}`, CX, 354);
+
+  ctx.restore();
+}
+
+// =========================================================
+// EXP 06: 1-Bit Pixel Sky (Half-Screen 1Hz Stepped Pixel Canvas)
+// =========================================================
+function drawPixelSky(ctx, t, pal, aod) {
+  clearWatch(ctx);
+
+  const horizonY = 182;
+
+  if (aod) {
+    ctx.strokeStyle = '#252932';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(86, horizonY);
+    ctx.lineTo(368, horizonY);
+    ctx.stroke();
+
+    drawPrecisionTime(ctx, t, CX, 250, 106, 14, pal.dim, '#7E8592');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '500 19px Outfit, sans-serif';
+    ctx.fillStyle = '#565D68';
+    ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, 336);
+    ctx.restore();
+    return;
+  }
+
+  // 1. Upper Half 1-Bit Pixel Sky Canvas (1Hz stepped electronic animation!)
+  const step = Math.floor(t.secFloat); // crisp 1fps step matching Garmin 1Hz active update
+  const pitch = 10;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(CX, CY, 212, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.rect(0, 0, SIZE, horizonY - 4);
+  ctx.clip();
+
+  const drawPx = (gx, gy, col, r = 3.2) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(CX + gx * pitch, 108 + gy * pitch, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  if (state.weather === 'sunny') {
+    // Crisp stepped pixel sun + alternating 1Hz ray tips
+    const sunCoords = [
+      [-1,-2],[0,-2],[1,-2],
+      [-2,-1],[-1,-1],[0,-1],[1,-1],[2,-1],
+      [-2,0],[-1,0],[0,0],[1,0],[2,0],
+      [-2,1],[-1,1],[0,1],[1,1],[2,1],
+      [-1,2],[0,2],[1,2]
+    ];
+    sunCoords.forEach(([x, y]) => drawPx(x, y, pal.accent, 3.6));
+
+    const innerRays = [[0,-4],[0,4],[-4,0],[4,0],[-3,-3],[3,-3],[-3,3],[3,3]];
+    const outerRays = [[0,-5],[0,5],[-5,0],[5,0],[-4,-4],[4,-4],[-4,4],[4,4]];
+    innerRays.forEach(([x, y]) => drawPx(x, y, BASE.white, 3.0));
+    if (step % 2 === 0) {
+      outerRays.forEach(([x, y]) => drawPx(x, y, pal.accent, 2.4));
+    }
+  } else if (state.weather === 'cloudy') {
+    // Gentle 1-pixel-per-second drifting 1-bit clouds + peeking accent sun
+    const driftA = ((step % 14) - 7);
+    const driftB = -((step % 10) - 5);
+
+    // Accent sun peeking upper right
+    [[4,-4],[5,-4],[4,-3],[5,-3],[6,-3]].forEach(([x, y]) => drawPx(x, y, pal.accent, 3.4));
+
+    // Cloud band 1
+    const cloud1 = [
+      [-4,-2],[-3,-2],[-2,-2],
+      [-5,-1],[-4,-1],[-3,-1],[-2,-1],[-1,-1],[0,-1],
+      [-6,0],[-5,0],[-4,0],[-3,0],[-2,0],[-1,0],[0,0],[1,0]
+    ];
+    cloud1.forEach(([x, y]) => drawPx(x + driftA * 0.5, y, BASE.white, 3.3));
+
+    // Cloud band 2
+    const cloud2 = [
+      [1,2],[2,2],[3,2],[4,2],
+      [0,3],[1,3],[2,3],[3,3],[4,3],[5,3]
+    ];
+    cloud2.forEach(([x, y]) => drawPx(x + driftB * 0.4, y, '#9AA3B2', 3.0));
+  } else if (state.weather === 'rain') {
+    // Crisp cloud top + stepping diagonal rain droplets
+    for (let x = -5; x <= 5; x++) {
+      drawPx(x, -3, BASE.white, 3.2);
+      if (Math.abs(x) <= 4) drawPx(x, -4, BASE.white, 3.2);
+      if (Math.abs(x) <= 2) drawPx(x, -5, BASE.white, 3.2);
+    }
+    const cols = [-5, -3, -1, 1, 3, 5];
+    cols.forEach((cx0, idx) => {
+      for (let k = 0; k < 2; k++) {
+        const yStep = ((step + idx * 2 + k * 4) % 7) - 1; // -1..5
+        const isAccent = (idx === 1 || idx === 4) && k === 0;
+        drawPx(cx0 - yStep * 0.2, yStep, isAccent ? pal.accent : '#B4BCC9', isAccent ? 3.2 : 2.6);
+      }
+    });
+  } else {
+    // Sunny Night: pixel crescent moon + twinkling 1-bit pixel stars
+    const moon = [
+      [-2,-3],[-1,-3],[0,-3],
+      [-3,-2],[-2,-2],
+      [-4,-1],[-3,-1],
+      [-4,0],[-3,0],
+      [-3,1],[-2,1],
+      [-2,2],[-1,2],[0,2]
+    ];
+    moon.forEach(([x, y]) => drawPx(x - 1, y, BASE.white, 3.3));
+
+    const stars = [
+      { x: 4, y: -4, accent: true, phase: 0 },
+      { x: -7, y: -2, accent: false, phase: 1 },
+      { x: 7, y: 0, accent: false, phase: 0 },
+      { x: 3, y: 2, accent: false, phase: 1 },
+      { x: -6, y: 3, accent: false, phase: 0 }
+    ];
+    stars.forEach(st => {
+      const bright = (step + st.phase) % 2 === 0;
+      drawPx(st.x, st.y, st.accent ? pal.accent : (bright ? BASE.white : '#4A5160'), bright ? 3.3 : 2.2);
+    });
+  }
+  ctx.restore();
+
+  // Crisp Horizon Rule separating Pixel Sky & Black Data Zone
+  ctx.strokeStyle = BASE.divider;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(48, horizonY);
+  ctx.lineTo(406, horizonY);
+  ctx.stroke();
+
+  // 2. Lower Pure Black Data Zone
+  const colonX = CX - 18;
+  drawPrecisionTime(ctx, t, colonX, 252, 108, 14, pal.accent, BASE.white);
+
+  ctx.font = '700 108px Outfit, sans-serif';
+  const minW = ctx.measureText(t.m).width;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 25px "JetBrains Mono", monospace';
+  ctx.fillStyle = pal.accent;
+  ctx.fillText(t.s, colonX + 14 + minW + 10, 274);
+
+  // Clean Footer
+  ctx.textAlign = 'center';
+  ctx.font = '600 21px Outfit, sans-serif';
+  ctx.fillStyle = BASE.silver;
+  ctx.fillText(`${t.month}/${t.day} ${t.wk}  ·  ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, 334);
+
+  ctx.font = '500 19.5px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.soft;
+  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  电量 ${state.bat}%`, CX, 370);
+
+  ctx.restore();
+}
+
+// =========================================================
+// Boot & Controls
+// =========================================================
+const canvases = new Map();
+
+function setupCanvasHiDPI(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = SIZE * dpr;
+  canvas.height = SIZE * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function buildSwatches() {
+  const bar = document.getElementById('swatchBar');
+  ACCENTS.forEach((a, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'swatch' + (idx === 0 ? ' active' : '');
+    btn.style.setProperty('--swatch-color', a.accent);
+    btn.title = a.name;
+    btn.addEventListener('click', () => {
+      state.accentIdx = idx;
+      document.documentElement.style.setProperty('--accent', a.accent);
+      bar.querySelectorAll('.swatch').forEach((el, i) => el.classList.toggle('active', i === idx));
+    });
+    bar.appendChild(btn);
+  });
+}
+
+function buildGallery() {
+  const gallery = document.getElementById('gallery');
+  FACES.forEach(face => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-index">${face.code}</span>
+        <span class="card-tag">${face.tag}</span>
+      </div>
+      <div class="watch-stage">
+        <div class="watch-shell" title="点击放大到 1:1 真实 454×454 像素">
+          <div class="watch-screen-wrap"><canvas class="watch-canvas"></canvas></div>
+        </div>
+        <span class="scale-caption">Venu 4 45mm · 454×454 AMOLED</span>
+      </div>
+      <div class="card-info">
+        <h2 class="card-title">${face.title}</h2>
+        <p class="card-desc">${face.desc}</p>
+        <div class="chips">${face.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
+        <div class="card-actions">
+          <button class="btn-inspect">1:1 像素细看</button>
+          <button class="btn-fav">☆ 这款够狠</button>
+        </div>
+      </div>
+    `;
+    const ctx = setupCanvasHiDPI(card.querySelector('canvas'));
+    canvases.set(face.id, { face, ctx });
+
+    const open = () => openModal(face);
+    card.querySelector('.watch-shell').addEventListener('click', open);
+    card.querySelector('.btn-inspect').addEventListener('click', open);
+
+    const favBtn = card.querySelector('.btn-fav');
+    favBtn.addEventListener('click', () => {
+      if (state.likes.has(face.id)) {
+        state.likes.delete(face.id);
+        favBtn.classList.remove('liked');
+        favBtn.textContent = '☆ 这款够狠';
+      } else {
+        state.likes.add(face.id);
+        favBtn.classList.add('liked');
+        favBtn.textContent = '★ 已选中';
+      }
+    });
+    gallery.appendChild(card);
+  });
+}
+
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalCtx = setupCanvasHiDPI(document.getElementById('modalCanvas'));
+
+function openModal(face) {
+  state.modalFaceId = face.id;
+  document.getElementById('modalIndex').textContent = `${face.code} · 454×454 真实像素`;
+  document.getElementById('modalTitle').textContent = face.title;
+  document.getElementById('modalDesc').textContent = face.desc;
+  document.getElementById('modalDetails').innerHTML = face.details
+    .map(d => `<li><strong>${d.k}</strong>${d.v}</li>`)
+    .join('');
+  modalBackdrop.classList.add('open');
+}
+
+function closeModal() {
+  state.modalFaceId = null;
+  modalBackdrop.classList.remove('open');
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.querySelectorAll('#weatherGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.weather = btn.dataset.weather;
+    document.querySelectorAll('#weatherGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.querySelectorAll('#scaleGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const isReal = btn.dataset.scale === 'real';
+    document.body.classList.toggle('real-scale', isReal);
+    document.querySelectorAll('#scaleGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.querySelectorAll('#modeGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll('#modeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.getElementById('toggleSimBtn').addEventListener('click', () => {
+  document.getElementById('simPanel').classList.toggle('open');
+});
+
+function bindSlider(id, key, labelId, fmt) {
+  const input = document.getElementById(id);
+  const label = document.getElementById(labelId);
+  input.addEventListener('input', () => {
+    state[key] = Number(input.value);
+    label.textContent = fmt(state[key]);
+  });
+}
+
+bindSlider('inHour', 'simHour', 'valHour', v => v < 0 ? '实时' : `${String(v).padStart(2, '0')}:xx`);
+bindSlider('inTemp', 'temp', 'valTemp', v => `${v}°C`);
+bindSlider('inBat', 'bat', 'valBat', v => `${v}%`);
+bindSlider('inSteps', 'steps', 'valSteps', v => v.toLocaleString());
+
+function tick() {
+  const t = getTimeParts();
+  const pal = getAccent();
+  const aod = state.mode === 'aod';
+
+  canvases.forEach(({ face, ctx }) => face.render(ctx, t, pal, aod));
+  if (state.modalFaceId) {
+    const found = canvases.get(state.modalFaceId);
+    if (found) found.face.render(modalCtx, t, pal, aod);
+  }
+  requestAnimationFrame(tick);
+}
+
+buildSwatches();
+buildGallery();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

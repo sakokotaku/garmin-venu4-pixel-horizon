@@ -1,0 +1,98 @@
+# CHANGELOG
+
+## 2026-12-16 (初始化 Git 仓库并推送至 GitHub 私有仓库)
+- `.gitignore`：新增忽略规则，屏蔽 `keys/` 签名私钥（`*.der` / `*.pem`）及 `watchface/bin/` 下的编译中间缓存，单独放行 `watchface/bin/PixelHorizon.prg` 便于跨平台直拷真机。
+- Git & GitHub：初始化本地 `main` 分支，创建并关联私有仓库 `sakokotaku/garmin-venu4-pixel-horizon`，完成工程首次全量提交与推送。
+- 验证：`git status --ignored` 核验 `keys/` 与中间缓存零入库，确认远端 `origin/main` 推送成功且工作区干净；未改动源码、资源、规则文档与预览页。
+
+## 2026-12-15 (Venu 4 实机外沿扩幅：根治真机显示过小与数字侧边距虚胖)
+- `scripts/generate_fonts.py` & `watchface/resources/fonts/`：改用真实像素包围盒计算 `tabular_digits` 等宽槽位（根治 `1` 与 `:` 之间空洞过宽），并将 5 套字体整体放大（`time_134` 86px、`time_116` 76px、`sec_28` 20px、`ui_24` / `ui_20`）。
+- `watchface/source/PixelHorizonView.mc`：将 3 套样式全面外推至 454px 屏幕真实有效边界（`1 · 河石贴边` 弧形文字外扩至 `r=208` + 28px/25px 矢量字体 + 顶部双色天气高亮 + `r=223` 左右微弧揭示真屏边界；`2 · 同心秒轨` 60 刻度外扩至 `r=224`；`3 · 极昼双轨` 放大居中并加宽分割区）。
+- `watchface/bin/PixelHorizon.prg`：重新以 `-w -l 2 -r` 编译通过 **34.6 KB** Release 包（0 Error / 0 Warning）并推送至官方 Venu 4 模拟器刷新运行。
+- 验证：Python `0–9` 等宽核验 `UNIFORM: True`、`monkeyc -l 2 -r` 零警告、官方模拟器加载无异常；未改动 `AGENTS.md`、`rules/`、`preview/`、`PixelHorizonSettings.mc` 与 `PixelHorizonDelegate.mc`。
+
+## 2026-12-15 (终选 3 合 1 上机：等宽 BMFont 升级 + Venu 4 Release 真机包编译与模拟器运行)
+- `scripts/generate_fonts.py` & `watchface/resources/fonts/`：新增 `tabular_digits` 等宽数字槽位算法并重切精简为 5 套字体（`time_118` 81px、`time_104` 71px、`sec_22` 15px 均通过 `0–9` 等宽核验）与 `65×65` 启动图标。
+- `watchface/source/PixelHorizon{Settings,Delegate,View}.mc`：按用户拍板落地 Pixel 灵魂 3 合 1（`1 · 河石贴边` 原生 `drawRadialText` 上下圆弧 / `2 · 同心秒轨` 60 格 12 秒彗星拖尾+读数窗 / `3 · 极昼双轨` 62/38 中轴分割），接入自适应长按天气/步数热区与 `<5%` 息屏防烧屏 AOD。
+- `watchface/bin/PixelHorizon.prg` & `rules/active-projects.md`：经 Connect IQ SDK 9.3.1 (`-w -l 2 -r`) 编译产出 **33.3 KB** Release 真机包（0 Error / 0 Warning），并加载至官方 Venu 4 (45mm) 模拟器运行；同步更新在途交接状态。
+- 验证：Python 字宽校验 `UNIFORM: True`、`monkeyc -l 2 -r` 零报错零警告、`simulator.exe` + `monkeydo` 加载运行无异常；未改动 `AGENTS.md`、`rules/design-principles.md`、`rules/pixel-watch-reference.md` 与 `preview/`。
+
+## 2026-12-15 (Pixel 灵魂实验室收敛为终选 4 套并完成像素级精修)
+- `preview/pixel-soul.html`：按用户淘汰意见移除原 04（杂志偏轴）与 05（穹顶满幅），重排为终选 4 套（01 河石贴边 / 02 胶囊切片 / 03 同心秒轨 / 04 极昼双轨）；精修 35mm 冒号圆点半径与 4 级明暗层级、01 圆弧安全半径与居中秒点、02 上移至赤道中心、03 含秒窗整体居中与 12 秒彗星拖尾、04 共用中轴线，并新增不干扰亮屏占比测算的「长按热区预览」开关。
+- `rules/active-projects.md`：更新交接进度至终选四合一精修复核阶段。
+- 验证：经 Node `--check` 校验 `<script>` 零语法错误，确认已移除淘汰项且仅修改 3 个允许文件；未改动 `rules/design-principles.md`、`AGENTS.md` 与 `watchface/`。
+
+## 2026-12-15 (新增 3 条排版铁律 & Pixel 灵魂概念实验室 6 方案)
+- `rules/design-principles.md`：新增第 4 节「视觉可读与排版硬指标」，将「一瞥可读、视觉对齐、等宽数字」正式锁定为不可违背的硬铁律。
+- `preview/pixel-soul.html`：新增独立单文件 H5 概念实验室，严格按新铁律与 Pixel Watch 访谈灵魂设计 6 套方案（河石贴边 / 胶囊切片 / 同心秒轨 / 杂志偏轴 / 穹顶满幅 / 极昼双轨），内置逐位等宽槽位 + 矢量光学冒号、实时像素级亮屏占比（OPR）检测及 `11:11 ↔ 22:48` 一键防抖测试。
+- `rules/active-projects.md`：更新交接状态至 `preview/pixel-soul.html` 审阅验收阶段。
+- 验证：经 Node `--check` 校验 `<script>` 零语法错误，核验 6 套方案代码与文件修改范围（未改动 `AGENTS.md`、`rules/pixel-watch-reference.md`、`preview/index.html`、`preview/bold.html`、`preview/textflow.html` 与 `watchface/`）。
+
+## 2026-12-15 (Pixel 参考文档改写为全中文大白话版并按优先级重排)
+- `rules/pixel-watch-reference.md`：按用户反馈清除冗长英文术语与英文原句，改写为全中文大白话版本；将 20 条中文术语按「核心硬指标（一瞥可读/视觉对齐/等宽数字）→ 美学加分项（贴边排布等）→ 底层省电护屏（亮屏占比等）」三档重排。
+- 验证：核对仅修改 `rules/pixel-watch-reference.md` 与 `CHANGELOG.md`，未改动 `rules/design-principles.md`、`AGENTS.md`、`preview/` 与 `watchface/`。
+
+## 2026-12-15 (Pixel Watch 设计师访谈语料与表盘术语词典落盘)
+- `rules/pixel-watch-reference.md`：新增参考语料与术语对齐文档，沉淀 7 组已核验 YouTube 访谈档案、Wear OS / Material 3 Expressive 硬性设计数据基准（5 秒×150 次、OPR、21 级字阶、原生表盘谱系）、21 条中英表盘设计术语词典及 5 问评审自查表。
+- `AGENTS.md` & `rules/active-projects.md`：在领域规则索引登记 `rules/pixel-watch-reference.md`，并同步更新跨天交接进度。
+- 验证：核验 `AGENTS.md` 行数（≤150 行）及 4 个变更文件 Markdown 结构完整；未改动 `rules/design-principles.md`、`preview/` 与 `watchface/`。
+
+## 2026-12-14 (Edge-to-Edge 满屏文字流实验室 · 6 个方向)
+- `preview/textflow.html`：新增独立单文件 H5 实验预览页，取消外环/图标/边框，以纯文字排版铺满 454×454 圆屏（方向 A 中文自然简报 / B 英文 Pixel 终端简报 / C 满幅巨字墙 / D 英文词钟矩阵 / E 中文方块字矩阵 / F 极客终端日志流），内置弦宽自适应防裁切算法、2 套高对比配色、~35mm 实感、天气/AOD 与模拟时间/分钟滑块，并附各方案 Venu 4 字体内存可行性评估。
+- `rules/active-projects.md`：同步登记 `preview/textflow.html` 满屏文字流探索分支及当前待选状态。
+- 验证：经 Node 语法校验通过（`TEXTFLOW_SYNTAX_OK 31873`），未修改 `preview/index.html`、`preview/bold.html` 与 `watchface/`；因本机 Chrome 远程调试（`DevToolsActivePort`）未开启，自动化浏览器截屏巡检被阻塞并跳过，待用户本地实看复核。
+
+## 2026-12-14 (反骨实验实验室 · 6 个破局方向)
+- `preview/bold.html`：新增独立单文件 H5 实验预览页，打破「外环+居中三段式」定式，提供 6 个反拟物纯电子突破方向（黑白光潮反色切分 / 全屏 5×7 LED 点阵 / 140px 出血巨字 / 偏心日食轨道 / 纯平电子翻页牌 / 半屏 1Hz 动态 1-Bit 像素天幕），内置 2 套高对比配色与 ~35mm 实感切换。
+- `rules/active-projects.md`：新增反骨实验探索分支记录，保留四合一 `PixelHorizon.prg` 完整现行构建状态。
+- 验证：经 Node 语法校验通过（0 语法错误），未修改 `preview/index.html` 与 `watchface/`；因系统重启后 Chrome 远程调试未开启，自动化浏览器截屏巡检本轮跳过，待用户本地直开复核视觉效果。
+
+## 2026-12-14 (Venu 4 45mm 正式编译通过 & 模拟器运行)
+- `scripts/generate_fonts.py` & `watchface/resources/drawables/launcher_icon.png`：按 `venu445mm` 设备规范将图标尺寸调整为 `65×65` 并重新生成全部字体资源。
+- `watchface/bin/PixelHorizon.prg`：使用 Connect IQ SDK 9.3.1 以 Release 模式编译产出 36.1 KB 真机包（**0 Error / 0 Warning**），并已通过 `monkeydo` 拉起官方 Venu 4 (45mm) 模拟器运行，日志零异常。
+- `rules/active-projects.md`：更新至官方模拟器与真机 `.prg` 验收阶段。
+
+## 2026-12-14 (SDK 9.3.1 预编译清零)
+- `keys/developer_key.der`：自动生成 4096-bit RSA 开发者签名密钥（DER 格式）。
+- `watchface/manifest.xml` & `watchface/source/PixelHorizonView.mc`：修正权限名为 `ComplicationSubscriber`，并清理全部严格类型检查可空告警；经 Connect IQ SDK 9.3.1 (`-l 2`) 预编译通过（0 Error / 0 代码 Warning），待补装 `venu445mm` 设备包即可出包并跑官方模拟器。
+- `rules/active-projects.md`：更新 SDK 9.3.1 到位与 `venu445mm` 设备包补装卡点。
+
+## 2026-12-14 (四合一差异化排版 · 恢复居中光环版)
+- `preview/index.html`：恢复用户截图的「款式 1 · 居中垂直对称光环版」（同步修好冒号粘连、缩小为 9×7 无底框像素天气、提亮下半夜环并保留四向微刻度），并与「款式 2 · 48点阵环顶左画右字」「款式 3 · 60秒光条下双栏」「款式 4 · 数字秒下双栏」并列展示。
+- `watchface/source/PixelHorizonSettings.mc`、`PixelHorizonView.mc`、`PixelHorizonDelegate.mc`：将真机表盘从 3 合 1 升级为 4 合 1，完整接入 4 套差异化排版、实时日落倒计时与按排版自适应的长按天气/步数跳转区域。
+- `scripts/generate_fonts.py` & `watchface/resources/fonts/`：补齐 `剩距已入明hm` 字模并重新生成 6 套 BMFont；同步更新 `rules/design-principles.md` 与 `rules/active-projects.md`，经 Python 生成与 Node 语法检查零报错。
+
+## 2026-12-14 (真机工程落盘)
+- `assets/fonts/*` & `scripts/generate_fonts.py`：下载静态 `Outfit` / `JetBrainsMono` TTF，并用 Pillow 生成 6 套抗锯齿 Garmin BMFont（`time_112/118`、`sec_26/17`、`ui_22/18`）与 `launcher_icon.png`。
+- `watchface/**` & `scripts/build.ps1`：落盘 Venu 4 (`venu445mm`) 三合一 Connect IQ 表盘完整源码（内置手表端 `Menu2` 切换 A/B/C 样式与橙红/纯白双色、真实天气与日出日落、AMOLED 像素位移防烧屏 AOD 及一键编译脚本）。
+- `preview/index.html`、`rules/design-principles.md`、`rules/active-projects.md`：按用户真机醒目反馈收口配色为国际橙红 + 纯粹极简白，并同步进展至待安装 SDK 首次编译阶段。
+
+## 2026-12-14 (Round 5)
+- `preview/index.html`：收敛为 Round 5 终极三选一精修稿（精修 A 闭合光环×数字秒 / 精修 B 闭合光环×60秒光条 / 精修 C 48点阵环×数字秒），锁定 04 排版，重构精准零粘连 `HH:MM` 冒号渲染、精简为无底框 9×7 微型像素天气并提亮 24h 外环夜段实现完整 360° 闭合。
+- `rules/active-projects.md`：更新在途进度至 Round 5 三选一定稿阶段。
+- 验证：经 Node 语法检查与浏览器实机截屏逐像素复核，3 款方案在宽数字（`10:52`）下冒号间距均匀无粘连、下半环清晰闭合、像素天气精致无拥挤、秒数跳动无越界。
+
+## 2026-12-14 (Round 4)
+- `preview/index.html`：收敛重构为 Round 4 终选 4 方案（01 光环像素 / 02 24 格 LED 像素环 / 03 48 点阵环 / 04 极致读时双栏），融合 360° 昼夜环与 13×9 像素气象，全系放大并提亮至 Venu 4 真机高可读字号（主时间 112–128px、辅文 ≥20px），新增「真机 ~35mm 腕上实感」等比切换。
+- `rules/active-projects.md`：更新在途进度至 Round 4 终选定稿阶段。
+- 验证：经 Node 语法检查与浏览器实机核验（放大审稿、~35mm 实感、晴/多云切换、AOD 息屏），4 款终选方案均零报错、无越界与遮挡。
+
+## 2026-12-14 (Round 3)
+- `rules/design-principles.md` & `AGENTS.md`：沉淀「彻底反拟物 + 极简 5 项数据 + 横向统一字重」设计铁律并登记至全局规则索引。
+- `preview/index.html`：重构为 Round 3 反拟物极端派 6 套方案（纯净昼夜环 / 13×9 像素矩阵气象 / 瑞士左对齐海报 / 包豪斯几何天际线 / 24h LED 刻度带 / 绝对纯字排），新增天气状态切换（晴/多云/小雨/晴夜）。
+- `rules/active-projects.md`：同步 Round 3 进度与下一步收敛入口；经 Node 语法检查与浏览器实机巡检（亮屏、晴/多云/小雨切换及 AOD），6 款方案均零报错、无越界与遮挡。
+
+## 2026-12-14 (Round 2)
+- `preview/index.html`：按用户审美红线彻底重构为 Round 2（方案 A～F），改用纯黑零泛光、黑白灰 + 唯一点缀色、零旋转与零卡片底框设计，新增模拟小时滑块与 6 种极简配色（含纯黑白灰）。
+- `rules/active-projects.md`：沉淀第一轮审美红线并更新当前进度至 Round 2 方案 A～F 选型阶段。
+- 验证：经 Node 语法检查与浏览器实机巡检，6 套表盘亮屏/AOD 零报错；顺手精修了方案 B 右下电量条与圆边的留白、方案 D 天气图标与文字的动态居中间距。
+
+## 2026-12-14 (续)
+- `preview/index.html`：新增零依赖单文件 H5 交互预览页，以 454×454 圆形 Canvas 呈现 6 套纯数字 Pixel Watch 风格表盘（含 6 套 Material You 配色、亮屏/AOD 防烧屏切换、数据模拟滑块及 1:1 放大弹窗）。
+- `rules/active-projects.md`：更新在途进度，补充佳明磁力计指南针省电限制与原生天气能力边界，并将下一步入口切换为收集用户视觉反馈。
+- 验证：经 Node 语法校验与本地 HTTP 服务浏览器实测（1280×900），6 款表盘亮屏/AOD/弹窗均零报错，并修复了方案 02 宽数字秒窗间距与方案 03 卡片右侧留白细节。
+
+## 2026-12-14
+- `AGENTS.md`：按用户提供的开局规则初始化工作区全局规则与领域规则索引。
+- `rules/active-projects.md`：登记在途专项「Garmin Venu 4 (45mm) Pixel Watch 风格表盘」的目标、设备规格、本机环境检测结论与待确认项。
+- `CHANGELOG.md`：创建变更日志并记录本轮初始化；经目录与工具链探测确认工作区落地成功，本机已具备 JDK 21/VS Code/Python/Node/Git，待安装 Connect IQ SDK。

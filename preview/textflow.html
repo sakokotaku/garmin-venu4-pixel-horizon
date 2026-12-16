@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Garmin Venu 4 (45mm) · Edge-to-Edge 满屏文字流实验室（6 个方向）</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23000' stroke='%23FF5A26' stroke-width='3'/%3E%3Ctext x='32' y='38' font-family='monospace' font-weight='700' font-size='20' fill='%23fff' text-anchor='middle'%3ETXT%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-page: #0b0c0f;
+    --bg-surface: #13151b;
+    --bg-surface-2: #1c2029;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(255, 255, 255, 0.22);
+    --text-primary: #f4f5f7;
+    --text-secondary: #9299a6;
+    --text-muted: #656c78;
+    --accent: #FF5A26;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+    --watch-size: 312px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.real-scale { --watch-size: 162px; }
+
+  .container {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero p {
+    color: var(--text-secondary);
+    max-width: 74ch;
+    font-size: 14.5px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nav-link {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .nav-link:hover {
+    border-color: var(--border-hover);
+    background: #252a36;
+  }
+
+  /* Control Bar */
+  .controls {
+    position: sticky;
+    top: 14px;
+    z-index: 40;
+    background: rgba(19, 21, 27, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .control-label { font-size: 12.5px; color: var(--text-secondary); font-weight: 500; }
+  .swatches { display: flex; gap: 8px; align-items: center; }
+
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    background: var(--swatch-color);
+  }
+
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22); }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 3px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+
+  .seg-btn.active { background: var(--bg-surface-2); color: var(--text-primary); }
+
+  .toggle-drawer-btn {
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .toggle-drawer-btn:hover { border-color: var(--border-hover); }
+
+  .sim-panel {
+    width: 100%;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 2px;
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px 20px;
+  }
+
+  .sim-panel.open { display: grid; }
+  .slider-item { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+  .slider-head strong { color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+  .slider-item input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* Gallery Grid */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .card:hover { transform: translateY(-3px); border-color: var(--border-hover); }
+
+  .card-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .card-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+  }
+
+  .card-tag { font-size: 12px; color: var(--text-secondary); }
+
+  .watch-stage {
+    min-height: 326px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    gap: 10px;
+  }
+
+  body.real-scale .watch-stage { min-height: 196px; }
+
+  .watch-shell {
+    position: relative;
+    width: var(--watch-size);
+    height: var(--watch-size);
+    border-radius: 50%;
+    padding: calc(var(--watch-size) * 0.04);
+    background: linear-gradient(145deg, #343841 0%, #15171c 50%, #2a2e36 100%);
+    box-shadow:
+      0 20px 42px rgba(0, 0, 0, 0.72),
+      inset 0 1px 2px rgba(255, 255, 255, 0.16),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.8);
+    cursor: pointer;
+    transition: width 0.25s ease, height 0.25s ease, transform 0.2s ease;
+  }
+
+  .watch-shell:hover { transform: scale(1.02); }
+
+  .watch-shell::before,
+  .watch-shell::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    width: 6px;
+    height: 12%;
+    background: linear-gradient(180deg, #474c58, #20232a);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .watch-shell::before { top: 23%; transform: rotate(-22deg); }
+  .watch-shell::after { bottom: 23%; transform: rotate(22deg); }
+
+  .watch-screen-wrap {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #000000;
+  }
+
+  .watch-canvas { width: 100%; height: 100%; display: block; }
+  .scale-caption { font-size: 11.5px; font-family: 'JetBrains Mono', monospace; color: var(--text-muted); }
+
+  .card-info { width: 100%; }
+  .card-title { font-size: 18.5px; font-weight: 600; margin-bottom: 6px; }
+  .card-desc { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px; min-height: 46px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip { font-size: 11.5px; color: #c4cad5; background: rgba(255, 255, 255, 0.05); padding: 3px 9px; border-radius: var(--radius-pill); }
+
+  .card-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-inspect {
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    color: var(--text-primary);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-inspect:hover { background: rgba(255, 255, 255, 0.08); }
+
+  .btn-fav {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-fav.liked { border-color: var(--accent); color: var(--accent); }
+
+  /* 1:1 Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 7, 10, 0.88);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hover);
+    border-radius: 24px;
+    max-width: 920px;
+    width: 100%;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+    align-items: center;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    font-size: 18px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .modal-watch { --watch-size: 476px; width: 476px; height: 476px; padding: 11px; margin: 0; cursor: default; }
+  .modal-watch:hover { transform: none; }
+  .modal-meta h2 { font-size: 23px; margin-bottom: 8px; }
+  .modal-meta p { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; }
+  .modal-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .modal-list li { font-size: 13.5px; color: #d6dbe5; background: rgba(255, 255, 255, 0.035); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); }
+  .modal-list li strong { color: var(--accent); display: block; font-size: 12px; margin-bottom: 2px; }
+
+  @media (max-width: 1080px) {
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 760px) {
+    .gallery { grid-template-columns: 1fr; }
+    .modal { grid-template-columns: 1fr; justify-items: center; max-height: 92vh; overflow-y: auto; }
+    .modal-watch { width: min(340px, 80vw); height: min(340px, 80vw); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div>
+      <div class="hero-badge">EDGE-TO-EDGE TEXT FLOW · 零圆环 · 零边框 · 零图标</div>
+      <h1>满屏文字流实验室 —— 6 种铺满 454×454 圆玻璃的纯排版方向</h1>
+      <p>彻底扔掉“居中圆环 / 三段式安全框”，全屏只有一种视觉材质：<strong>纯文字与排版流</strong>。依靠字号反差与<strong>「暗灰底字 + 纯白/橙红高亮实时数据」</strong>撑满圆屏边缘，做到满而不乱、0.2 秒抓重点，且已按 Venu 4 45mm 真机字体与内存上限完成可行性评估。</p>
+    </div>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html">四合一正式版</a>
+      <a class="nav-link" href="bold.html">反骨实验版</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="控制栏">
+    <div class="control-group">
+      <span class="control-label">高对比配色</span>
+      <div class="swatches" id="swatchBar"></div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">天气</span>
+      <div class="seg-group" id="weatherGroup">
+        <button class="seg-btn" data-weather="sunny">晴</button>
+        <button class="seg-btn active" data-weather="cloudy">多云</button>
+        <button class="seg-btn" data-weather="rain">小雨</button>
+        <button class="seg-btn" data-weather="night">晴夜</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">观感尺寸</span>
+      <div class="seg-group" id="scaleGroup">
+        <button class="seg-btn active" data-scale="detail">放大审稿</button>
+        <button class="seg-btn" data-scale="real">真机 ~35mm 实感</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">屏幕</span>
+      <div class="seg-group" id="modeGroup">
+        <button class="seg-btn active" data-mode="active">亮屏</button>
+        <button class="seg-btn" data-mode="aod">AOD</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <button class="toggle-drawer-btn" id="toggleSimBtn">模拟时间 / 数据</button>
+    </div>
+
+    <div class="sim-panel" id="simPanel">
+      <div class="slider-item">
+        <div class="slider-head"><span>模拟时间(时)</span><strong id="valHour">实时</strong></div>
+        <input type="range" id="inHour" min="-1" max="23" value="-1" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>模拟分钟</span><strong id="valMin">实时</strong></div>
+        <input type="range" id="inMin" min="-1" max="59" value="-1" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>实时气温</span><strong id="valTemp">22°C</strong></div>
+        <input type="range" id="inTemp" min="-5" max="38" value="22" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>手表电量</span><strong id="valBat">84%</strong></div>
+        <input type="range" id="inBat" min="5" max="100" value="84" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>今日步数</span><strong id="valSteps">6,840</strong></div>
+        <input type="range" id="inSteps" min="0" max="12000" step="120" value="6840" />
+      </div>
+    </div>
+  </section>
+
+  <main class="gallery" id="gallery"></main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div class="watch-shell modal-watch">
+      <div class="watch-screen-wrap"><canvas class="watch-canvas" id="modalCanvas"></canvas></div>
+    </div>
+    <div class="modal-meta">
+      <span class="card-index" id="modalIndex" style="display:inline-block;margin-bottom:10px;"></span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <ul class="modal-list" id="modalDetails"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const ACCENTS = [
+  { id: 'orange', name: '国际橙红',   accent: '#FF5A26', dim: '#7A3219' },
+  { id: 'mono',   name: '纯粹极简白', accent: '#FFFFFF', dim: '#6E7582' }
+];
+
+const BASE = {
+  white: '#F7F8FA',
+  silver: '#D4DAE4',
+  soft: '#9EA7B5',
+  dimText: '#545C6B',
+  whisper: '#3B414D',
+  matrixOff: '#323845',
+  aodTime: '#828996',
+  aodSub: '#545B66'
+};
+
+const WEATHER_CN = { sunny: '晴', cloudy: '多云', rain: '小雨', night: '晴夜' };
+const WEATHER_EN = { sunny: 'SUNNY', cloudy: 'CLOUDY', rain: 'RAIN', night: 'CLEAR' };
+
+const CJK_FONT = 'Outfit, "PingFang SC", "Microsoft YaHei", sans-serif';
+const LATIN_FONT = 'Outfit, sans-serif';
+const GROTESK_FONT = '"Space Grotesk", Outfit, "PingFang SC", "Microsoft YaHei", sans-serif';
+const MONO_FONT = '"JetBrains Mono", monospace';
+const MONO_CJK_FONT = '"JetBrains Mono", "PingFang SC", "Microsoft YaHei", monospace';
+
+const FACES = [
+  {
+    id: 'cn-prose',
+    code: '方向 A',
+    tag: '中文自然语言满屏简报',
+    title: '中文自然简报流 · Edge Prose',
+    desc: '8 行连续中文短句顺着圆形玻璃弦宽由窄到宽、再由宽到窄自然铺满全屏。连接词压成冷静暗灰，时间、天气、日落、步数与电量自动亮起，满而不乱。',
+    chips: ['全中文自然语言流', '暗灰衬词 × 高亮数据', '自动贴合圆屏弦宽', '85字模极轻内存'],
+    details: [
+      { k: '视觉气质', v: '把手表屏幕变成一段贴着圆形玻璃生长的实时文字简报，抬手 0.2 秒先抓正中橙红大时间，余光顺便扫完天气和步数。' },
+      { k: 'Venu 4 真机可行性', v: '固定衬词 + 日期天气仅需约 85 个唯一汉字+符号（24px BMFont 约 32 KB），配合 88px 大数字字模（约 9 KB），总字库远低于 Venu 4 内存上限。' },
+      { k: 'AOD 防烧屏策略', v: '息屏常亮时自动隐藏全部暗灰衬词，仅留低亮时间与单行日期温度（点亮像素 < 5%）。' }
+    ],
+    render: drawCnProseFlow
+  },
+  {
+    id: 'en-pixel-flow',
+    code: '方向 B',
+    tag: '英文 Pixel 终端简报（紧致紧凑风）',
+    title: 'Pixel Terminal Prose · 英文简报',
+    desc: '高度还原 Pixel Watch 实拍图的紧凑全大写英文排版节奏：零图标、零线框，仅靠硬朗紧凑的字号反差与单点缀色把整块圆玻璃铺成一块随身英文电子终端。',
+    chips: ['Pixel Watch 紧凑英文流', '全大写强秩序感', '纯 ASCII 10KB 极速渲染', '0.2 秒抓时间天气'],
+    details: [
+      { k: '视觉气质', v: '英文等高无衬线在圆形边界里的块面感极强，“RIGHT NOW IT IS / OUTSIDE CLOUDY 22° / 23:35 :38”一行接一行严丝合缝。' },
+      { k: 'Venu 4 真机可行性', v: '纯 ASCII 字符仅需约 75 个字模，自定义 Outfit BMFont 合计仅 ~14 KB，在 Venu 4 上编译最快、内存最省。' },
+      { k: 'AOD 防烧屏策略', v: '息屏仅保留暗灰居中时间与简短日期气温，纯黑底像素占比 < 5%。' }
+    ],
+    render: drawEnProseFlow
+  },
+  {
+    id: 'type-wall',
+    code: '方向 C',
+    tag: '满版巨字排版墙（零废话高密度）',
+    title: 'Type Wall · 满幅巨字墙',
+    desc: '砍掉一切连接废话，直接把日期、天气温差、128px 贴边大时间、超大步数电量与日落像现代海报一样一层压一层铺满整块圆玻璃，冲击力与实用度双高。',
+    chips: ['128px 满幅大时间', '零废话纯硬核排版', 'Space Grotesk 几何体', '真机 35mm 最醒目'],
+    details: [
+      { k: '视觉气质', v: '如果喜欢“纯干货 + 满屏塞满但毫不过载”，这款把所有安全留白都让给了字形本身的比例与张力。' },
+      { k: 'Venu 4 真机可行性', v: '仅需约 45 个唯一字符（含简中单位 `周日一二三四五六步落出晴多云阴雨雪雾风`），2–3 套 BMFont 合计约 28 KB。' },
+      { k: 'AOD 防烧屏策略', v: '进入 AOD 自动降暗并隐藏次要辅助行，仅保时间与极简日期天气。' }
+    ],
+    render: drawTypeWall
+  },
+  {
+    id: 'word-clock-en',
+    code: '方向 D',
+    tag: '英文词钟字符矩阵（QLOCKTWO 纯电子态）',
+    title: 'Word Matrix EN · 英文词钟流',
+    desc: '整块圆屏铺满 13×11 暗灰等宽大写字母阵（严格按圆半径剔除边缘半截字），动态点亮当前英文时间短语、天气与步数电量，并在正中亮出醒目数字时间秒抓读数。',
+    chips: ['13×11 圆形字母矩阵', '精确英文时间词高亮', '正中橙红直读数字秒', '8KB 极简字库'],
+    details: [
+      { k: '视觉气质', v: '经典 QLOCKTWO 词钟的纯电子屏进化：既有满屏字符纹理的机械精密感，又用正中数字行解决“纯英文词钟读时慢”的痛点。' },
+      { k: 'Venu 4 真机可行性', v: '只需 1 套 22px JetBrains Mono 等宽 BMFont（约 42 个字符，~8 KB），通过固定行列循环绘制即可实现。' },
+      { k: '防截断保障', v: '所有字符格均经圆形边界 `r <= 208` 数学过滤，边缘绝不会出现被削掉一半的字母。' }
+    ],
+    render: drawWordClockEn
+  },
+  {
+    id: 'hanzi-matrix',
+    code: '方向 E',
+    tag: '中文方块字矩阵（建筑感汉字纹理）',
+    title: 'Hanzi Matrix · 方块字矩阵',
+    desc: '专门为中国腕表设计的 11×10 中文方块字矩阵：满屏暗灰汉字铺出极强的平面秩序纹理，动态点亮农历习惯时间词、今日天气、日落与步数电量，正中数字直读时刻。',
+    chips: ['11×10 中文方块字阵', '满屏暗灰汉字纹理', '圆形安全网格零裁切', '东方电子终端感'],
+    details: [
+      { k: '视觉气质', v: '汉字本身就是天然等宽方块，铺满圆形玻璃比英文字母更有建筑结构感；暗灰底字与纯白/橙红亮字拉出绝妙空间纵深。' },
+      { k: 'Venu 4 真机可行性', v: '全部矩阵字符池固定可控在 72 个汉字与数字以内（1 套 22px 等宽 BMFont 约 24 KB），内存与渲染帧率完全无压力。' },
+      { k: '防截断保障', v: '逐格计算圆心距 `r <= 206`，每个汉字完整居中落格，绝无边缘半截汉字。' }
+    ],
+    render: drawHanziMatrix
+  },
+  {
+    id: 'terminal-stream',
+    code: '方向 F',
+    tag: '极客终端日志流（等宽命令行遥测）',
+    title: 'Terminal Stream · 终端日志流',
+    desc: '整块手表化作一块运行在纯黑 AMOLED 上的实时系统终端：`> SYS.DATE`、`> SKY.NOW`、`> SUN.NEXT` 铺满屏幕，中段炸出超大等宽 `HH:MM:SS` 与底行 1Hz 闪烁光标。',
+    chips: ['等宽命令行遥测风', '中段超大 HH:MM:SS', '1Hz 真实闪烁光标', '极客纯电子魂'],
+    details: [
+      { k: '视觉气质', v: '毫不掩饰自己是一台戴在手腕上的微型电子终端：暗灰前缀键名 + 高亮值 + 1Hz 闪烁底行光标，极度克制且极有性格。' },
+      { k: 'Venu 4 真机可行性', v: '等宽前缀复用 `JetBrains Mono` 20px BMFont，搭配中段 `72px` 等宽时间数字，总字体内存约 22 KB，渲染极快。' },
+      { k: 'AOD 防烧屏策略', v: 'AOD 自动清空全部日志前缀与光标，仅保留极低像素的暗灰时间与单行状态。' }
+    ],
+    render: drawTerminalStream
+  }
+];
+
+const state = {
+  accentIdx: 0,
+  weather: 'cloudy',
+  mode: 'active',
+  simHour: -1,
+  simMin: -1,
+  temp: 22,
+  bat: 84,
+  steps: 6840,
+  likes: new Set(),
+  modalFaceId: null
+};
+
+const SIZE = 454;
+const CX = 227;
+const CY = 227;
+
+function getAccent() { return ACCENTS[state.accentIdx]; }
+
+function getTimeParts() {
+  const now = new Date();
+  const hours = state.simHour >= 0 ? state.simHour : now.getHours();
+  const minutes = state.simMin >= 0 ? state.simMin : now.getMinutes();
+  const seconds = now.getSeconds();
+  const h = String(hours).padStart(2, '0');
+  const m = String(minutes).padStart(2, '0');
+  const s = String(seconds).padStart(2, '0');
+  const weeksCn = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const weeksEnFull = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+  const weeksEn2 = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const monthsEn = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  return {
+    h, m, s, hours, minutes, seconds,
+    curH: hours + minutes / 60,
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+    wkCn: weeksCn[now.getDay()],
+    wkEnFull: weeksEnFull[now.getDay()],
+    wkEn2: weeksEn2[now.getDay()],
+    monEn: monthsEn[now.getMonth()],
+    year: now.getFullYear(),
+    dayOfYear: Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000)
+  };
+}
+
+function clearWatch(ctx) {
+  ctx.save();
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(CX, CY, CX, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.clip();
+}
+
+// Compute usable horizontal half-width inside circular glass at given y
+function circleHalfWidth(y, pad = 16) {
+  const r = CX - pad;
+  const dy = y - CY;
+  if (Math.abs(dy) >= r) return 0;
+  return Math.sqrt(r * r - dy * dy);
+}
+
+// Measure & render mixed-color typographic tokens centered at y,
+// clamping against the outer edge corner of the row so tall/edge lines never graze the bezel.
+function drawTokenRow(ctx, tokens, y, pad = 16) {
+  const maxSz = Math.max(...tokens.map(tk => tk.size));
+  const edgeY = y < CY ? (y - maxSz * 0.42) : (y + maxSz * 0.42);
+  const safeHalf = Math.min(circleHalfWidth(y, pad), circleHalfWidth(edgeY, pad));
+  const maxW = safeHalf * 2;
+  if (maxW <= 20) return;
+
+  const measure = (scale) => {
+    let sum = 0;
+    const widths = tokens.map(tk => {
+      const sz = tk.size * scale;
+      ctx.font = `${tk.weight || '600'} ${sz}px ${tk.family || CJK_FONT}`;
+      const w = ctx.measureText(tk.text).width;
+      sum += w;
+      return w;
+    });
+    return { sum, widths };
+  };
+
+  let { sum, widths } = measure(1);
+  let scale = 1;
+  if (sum > maxW) {
+    scale = (maxW / sum) * 0.985;
+    ({ sum, widths } = measure(scale));
+  }
+
+  let x = CX - sum / 2;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tk = tokens[i];
+    const sz = tk.size * scale;
+    ctx.font = `${tk.weight || '600'} ${sz}px ${tk.family || CJK_FONT}`;
+    ctx.fillStyle = tk.color;
+    ctx.fillText(tk.text, x, y + (tk.dy || 0) * scale);
+    x += widths[i];
+  }
+}
+
+function drawTextFlowAOD(ctx, t, pal, isMono = false) {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 108px ${isMono ? MONO_FONT : LATIN_FONT}`;
+  ctx.fillStyle = BASE.aodTime;
+  ctx.fillText(`${t.h}:${t.m}`, CX, CY - 10);
+
+  ctx.font = `500 19px ${CJK_FONT}`;
+  ctx.fillStyle = BASE.aodSub;
+  ctx.fillText(`${t.month}/${t.day} ${t.wkCn} · ${WEATHER_CN[state.weather]} ${state.temp}°`, CX, CY + 64);
+}
+
+function toCnNum(n) {
+  const d = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  if (n === 0) return '零';
+  if (n < 10) return d[n];
+  if (n === 10) return '十';
+  if (n < 20) return '十' + d[n % 10];
+  const tens = Math.floor(n / 10);
+  const ones = n % 10;
+  return d[tens] + '十' + (ones > 0 ? d[ones] : '');
+}
+
+function getCnSunTokens(curH) {
+  if (curH < 6.8) {
+    const mins = Math.round((6.8 - curH) * 60);
+    return [
+      { text: '天亮还剩 ', size: 22, weight: '600', color: BASE.dimText },
+      { text: `${Math.floor(mins / 60)}小时${mins % 60}分`, size: 24, weight: '700', color: BASE.white }
+    ];
+  }
+  if (curH <= 17.4) {
+    const mins = Math.round((17.4 - curH) * 60);
+    return [
+      { text: '日落 ', size: 22, weight: '600', color: BASE.dimText },
+      { text: '17:24', size: 24, weight: '700', family: LATIN_FONT, color: BASE.white },
+      { text: ' · 昼余 ', size: 22, weight: '600', color: BASE.dimText },
+      { text: `${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}m`, size: 24, weight: '700', family: LATIN_FONT, color: BASE.silver }
+    ];
+  }
+  return [
+    { text: '太阳已落 · 明日 ', size: 22, weight: '600', color: BASE.dimText },
+    { text: '06:48', size: 24, weight: '700', family: LATIN_FONT, color: BASE.white },
+    { text: ' 日出', size: 22, weight: '600', color: BASE.dimText }
+  ];
+}
+
+// =========================================================
+// DIR A: Chinese Natural Prose Edge-to-Edge Flow
+// =========================================================
+function drawCnProseFlow(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawTextFlowAOD(ctx, t, pal, false); ctx.restore(); return; }
+
+  const batColor = state.bat <= 20 ? pal.accent : BASE.white;
+
+  drawTokenRow(ctx, [
+    { text: `${toCnNum(t.month)}月${toCnNum(t.day)}日 `, size: 23, weight: '600', color: BASE.dimText },
+    { text: t.wkCn, size: 24, weight: '700', color: BASE.white }
+  ], 58, 16);
+
+  drawTokenRow(ctx, [
+    { text: '此刻时间已经来到', size: 26, weight: '600', color: BASE.dimText }
+  ], 98, 16);
+
+  drawTokenRow(ctx, [
+    { text: '今天天气 ', size: 26, weight: '600', color: BASE.dimText },
+    { text: `${WEATHER_CN[state.weather]} ${state.temp}°`, size: 32, weight: '700', color: BASE.white },
+    { text: ' 微风', size: 26, weight: '600', color: BASE.dimText }
+  ], 142, 16);
+
+  // Hero time row
+  drawTokenRow(ctx, [
+    { text: `${t.h}:${t.m}`, size: 92, weight: '800', family: LATIN_FONT, color: pal.accent },
+    { text: ` ${t.s}`, size: 30, weight: '700', family: MONO_FONT, color: BASE.silver, dy: 20 },
+    { text: '秒', size: 22, weight: '600', color: BASE.dimText, dy: 22 }
+  ], 214, 14);
+
+  drawTokenRow(ctx, getCnSunTokens(t.curH), 280, 16);
+
+  drawTokenRow(ctx, [
+    { text: '今天已经走了 ', size: 24, weight: '600', color: BASE.dimText },
+    { text: state.steps.toLocaleString(), size: 29, weight: '700', family: LATIN_FONT, color: BASE.white },
+    { text: ' 步', size: 24, weight: '600', color: BASE.dimText }
+  ], 324, 16);
+
+  drawTokenRow(ctx, [
+    { text: '手表目前还剩 ', size: 23, weight: '600', color: BASE.dimText },
+    { text: `${state.bat}%`, size: 28, weight: '700', family: LATIN_FONT, color: batColor },
+    { text: ' 电量', size: 23, weight: '600', color: BASE.dimText }
+  ], 364, 16);
+
+  drawTokenRow(ctx, [
+    { text: '一切如常 · 无需焦虑', size: 17, weight: '500', color: BASE.whisper }
+  ], 402, 18);
+
+  ctx.restore();
+}
+
+// =========================================================
+// DIR B: English Pixel Terminal Prose Flow
+// =========================================================
+function drawEnProseFlow(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawTextFlowAOD(ctx, t, pal, false); ctx.restore(); return; }
+
+  const batColor = state.bat <= 20 ? pal.accent : BASE.white;
+  let sunTokens;
+  if (t.curH < 6.8) {
+    sunTokens = [
+      { text: 'SUNRISE ', size: 23, weight: '700', family: LATIN_FONT, color: BASE.dimText },
+      { text: '06:48', size: 26, weight: '700', family: LATIN_FONT, color: BASE.white },
+      { text: ' · DAWN', size: 23, weight: '700', family: LATIN_FONT, color: BASE.dimText }
+    ];
+  } else if (t.curH <= 17.4) {
+    const mins = Math.round((17.4 - t.curH) * 60);
+    sunTokens = [
+      { text: 'SUNSET ', size: 23, weight: '700', family: LATIN_FONT, color: BASE.dimText },
+      { text: '17:24', size: 26, weight: '700', family: LATIN_FONT, color: BASE.white },
+      { text: ` · ${Math.floor(mins / 60)}H${String(mins % 60).padStart(2, '0')}M`, size: 23, weight: '700', family: LATIN_FONT, color: BASE.silver }
+    ];
+  } else {
+    sunTokens = [
+      { text: 'NIGHT · DAWN ', size: 23, weight: '700', family: LATIN_FONT, color: BASE.dimText },
+      { text: '06:48', size: 26, weight: '700', family: LATIN_FONT, color: BASE.white }
+    ];
+  }
+
+  drawTokenRow(ctx, [
+    { text: `${t.wkEnFull} `, size: 23, weight: '700', family: LATIN_FONT, color: BASE.dimText },
+    { text: `${t.monEn} ${t.day}`, size: 24, weight: '700', family: LATIN_FONT, color: BASE.white }
+  ], 58, 16);
+
+  drawTokenRow(ctx, [
+    { text: 'RIGHT NOW IT IS', size: 26, weight: '700', family: LATIN_FONT, color: BASE.dimText }
+  ], 96, 16);
+
+  drawTokenRow(ctx, [
+    { text: 'OUTSIDE ', size: 26, weight: '700', family: LATIN_FONT, color: BASE.dimText },
+    { text: `${WEATHER_EN[state.weather]} ${state.temp}°`, size: 33, weight: '800', family: LATIN_FONT, color: BASE.white }
+  ], 140, 16);
+
+  drawTokenRow(ctx, [
+    { text: `${t.h}:${t.m}`, size: 98, weight: '800', family: LATIN_FONT, color: pal.accent },
+    { text: `:${t.s}`, size: 32, weight: '700', family: MONO_FONT, color: BASE.silver, dy: 21 }
+  ], 212, 14);
+
+  drawTokenRow(ctx, sunTokens, 278, 16);
+
+  drawTokenRow(ctx, [
+    { text: 'WALKED ', size: 24, weight: '700', family: LATIN_FONT, color: BASE.dimText },
+    { text: state.steps.toLocaleString(), size: 30, weight: '800', family: LATIN_FONT, color: BASE.white },
+    { text: ' STEPS', size: 24, weight: '700', family: LATIN_FONT, color: BASE.dimText }
+  ], 320, 16);
+
+  drawTokenRow(ctx, [
+    { text: 'BATTERY ', size: 23, weight: '700', family: LATIN_FONT, color: BASE.dimText },
+    { text: `${state.bat}%`, size: 28, weight: '800', family: LATIN_FONT, color: batColor },
+    { text: ' LEFT', size: 23, weight: '700', family: LATIN_FONT, color: BASE.dimText }
+  ], 360, 16);
+
+  drawTokenRow(ctx, [
+    { text: 'VENU 4 · 45MM OLED', size: 16, weight: '600', family: MONO_FONT, color: BASE.whisper }
+  ], 398, 18);
+
+  ctx.restore();
+}
+
+// =========================================================
+// DIR C: Edge-to-Edge Type Wall (Zero Filler Dense Poster)
+// =========================================================
+function drawTypeWall(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawTextFlowAOD(ctx, t, pal, false); ctx.restore(); return; }
+
+  const batColor = state.bat <= 20 ? pal.accent : BASE.white;
+
+  drawTokenRow(ctx, [
+    { text: `${String(t.month).padStart(2, '0')}.${String(t.day).padStart(2, '0')}`, size: 32, weight: '700', family: GROTESK_FONT, color: BASE.white },
+    { text: ` ${t.wkCn}`, size: 28, weight: '600', color: BASE.dimText }
+  ], 64, 16);
+
+  drawTokenRow(ctx, [
+    { text: WEATHER_CN[state.weather], size: 31, weight: '600', color: BASE.dimText },
+    { text: ` ${state.temp}°`, size: 38, weight: '700', family: GROTESK_FONT, color: BASE.white },
+    { text: `  ${state.temp - 4}°/${state.temp + 4}°`, size: 24, weight: '600', family: MONO_FONT, color: BASE.whisper }
+  ], 112, 16);
+
+  // Monumental edge-to-edge time wall
+  drawTokenRow(ctx, [
+    { text: t.h, size: 128, weight: '800', family: LATIN_FONT, color: BASE.white },
+    { text: ':', size: 118, weight: '800', family: LATIN_FONT, color: pal.accent, dy: -8 },
+    { text: t.m, size: 128, weight: '800', family: LATIN_FONT, color: BASE.white },
+    { text: t.s, size: 32, weight: '700', family: MONO_FONT, color: pal.accent, dy: 28 }
+  ], 212, 14);
+
+  drawTokenRow(ctx, [
+    { text: state.steps.toLocaleString(), size: 38, weight: '700', family: GROTESK_FONT, color: BASE.white },
+    { text: '步  ', size: 23, weight: '600', color: BASE.dimText },
+    { text: `${state.bat}%`, size: 38, weight: '700', family: GROTESK_FONT, color: batColor }
+  ], 304, 16);
+
+  const sunStr = (t.curH >= 6.8 && t.curH <= 17.4) ? '日落 17:24' : '日出 06:48';
+  drawTokenRow(ctx, [
+    { text: sunStr, size: 24, weight: '600', color: BASE.soft }
+  ], 356, 16);
+
+  drawTokenRow(ctx, [
+    { text: `DAY ${t.dayOfYear} / 365`, size: 16, weight: '600', family: MONO_FONT, color: BASE.whisper }
+  ], 396, 18);
+
+  ctx.restore();
+}
+
+// =========================================================
+// DIR D: English Word Clock Matrix (13x11 Circular-Filtered Grid)
+// =========================================================
+const EN_AMBIENT_ROWS = [
+  'WXQKMONDEC14Z',
+  'XITKISQAMPMVR',
+  'WTWELVELEVENX',
+  'TWENTYSEVENQX',
+  'PQLOCKTWOVXZN',
+  'K23:35·38MXRT',
+  'ZAPQRTWIXKMUV',
+  'ZXCLOUDY22°VR',
+  'QRSUNSET17:24',
+  'K6840·STEPSVX',
+  'XZBAT·84%QRVT'
+];
+
+function getEnHourWord(h24) {
+  const words = ['TWELVE','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN'];
+  return words[h24 % 12];
+}
+
+function getEnMinutePhrase(m) {
+  if (m === 0) return "O'CLOCK";
+  const ones = ['','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE',
+    'TEN','ELEVEN','TWELVE','THIRTEEN','FOURTEEN','FIFTEEN','SIXTEEN','SEVENTEEN','EIGHTEEN','NINETEEN'];
+  if (m < 10) return `OH ${ones[m]}`;
+  if (m < 20) return ones[m];
+  const tens = ['', '', 'TWENTY', 'THIRTY', 'FORTY', 'FIFTY'];
+  const tWord = tens[Math.floor(m / 10)];
+  const oWord = ones[m % 10];
+  return oWord ? `${tWord} ${oWord}` : tWord;
+}
+
+function drawMatrixOverlayRow(grid, rowIdx, text, colStart = 0, color = BASE.white, bold = false) {
+  const row = grid[rowIdx];
+  for (let i = 0; i < text.length; i++) {
+    const c = colStart + i;
+    if (c >= 0 && c < row.length) {
+      row[c] = { ch: text[i], color, bold };
+    }
+  }
+}
+
+function drawWordClockEn(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawTextFlowAOD(ctx, t, pal, true); ctx.restore(); return; }
+
+  const cols = 13, rows = 11;
+  const pitchX = 31, pitchY = 34;
+  const ox = CX - ((cols - 1) * pitchX) / 2;
+  const oy = CY - ((rows - 1) * pitchY) / 2;
+
+  // Build ambient grid
+  const grid = EN_AMBIENT_ROWS.map(line =>
+    Array.from(line).map(ch => ({ ch, color: BASE.matrixOff, bold: false }))
+  );
+
+  // Row 0 (visible cols 3..9 = 7 cells): Weekday + MMDD
+  const dateTok = `${t.wkEn2}·${String(t.month).padStart(2, '0')}${String(t.day).padStart(2, '0')}`;
+  drawMatrixOverlayRow(grid, 0, dateTok, 3, BASE.silver, true);
+
+  // Row 1 (visible cols 1..11 = 11 cells): IT IS AM/PM
+  const ampm = t.hours >= 12 ? 'PM' : 'AM';
+  drawMatrixOverlayRow(grid, 1, 'IT', 2, BASE.silver, true);
+  drawMatrixOverlayRow(grid, 1, 'IS', 5, BASE.silver, true);
+  drawMatrixOverlayRow(grid, 1, ampm, 8, BASE.white, true);
+
+  // Row 2 (visible cols 1..11): Hour word centered
+  const hWord = getEnHourWord(t.hours);
+  drawMatrixOverlayRow(grid, 2, hWord, Math.floor((cols - hWord.length) / 2), BASE.white, true);
+
+  // Row 3 (all 13 cols visible): Exact minute phrase centered
+  const mWord = getEnMinutePhrase(t.minutes);
+  drawMatrixOverlayRow(grid, 3, mWord, Math.floor((cols - mWord.length) / 2), BASE.white, true);
+
+  // Row 5 (center row, 0.2s anchor): exact digital HH:MM · SS in bright Accent
+  const dig = `${t.h}:${t.m}·${t.s}`;
+  drawMatrixOverlayRow(grid, 5, dig, 2, pal.accent, true);
+
+  // Row 7 (all 13 cols visible): Weather + Temp
+  const wTok = `${WEATHER_EN[state.weather]} ${state.temp}°`;
+  drawMatrixOverlayRow(grid, 7, wTok, Math.floor((cols - wTok.length) / 2), BASE.white, true);
+
+  // Row 8 (visible cols 1..11): Sun event
+  const sunTok = (t.curH >= 6.8 && t.curH <= 17.4) ? 'SET 17:24' : 'RISE 06:48';
+  drawMatrixOverlayRow(grid, 8, sunTok, Math.floor((cols - sunTok.length) / 2), BASE.silver, true);
+
+  // Row 9 (visible cols 1..11): Steps
+  const stTok = `${state.steps} STEPS`;
+  drawMatrixOverlayRow(grid, 9, stTok, Math.floor((cols - stTok.length) / 2), BASE.silver, true);
+
+  // Row 10 (visible cols 3..9): Battery
+  const batTok = `BAT ${state.bat}%`;
+  const batCol = state.bat <= 20 ? pal.accent : BASE.silver;
+  drawMatrixOverlayRow(grid, 10, batTok, Math.floor((cols - batTok.length) / 2), batCol, true);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const px = ox + c * pitchX;
+      const py = oy + r * pitchY;
+      // Strict circular filter so zero characters clip at bezel
+      if (Math.hypot(px - CX, py - CY) > 208) continue;
+      const cell = grid[r][c];
+      ctx.font = `${cell.bold ? '700' : '500'} ${r === 5 && cell.bold ? 23 : 20}px ${MONO_FONT}`;
+      ctx.fillStyle = cell.color;
+      ctx.fillText(cell.ch, px, py);
+    }
+  }
+
+  ctx.restore();
+}
+
+// =========================================================
+// DIR E: Chinese Hanzi Matrix (11x10 Circular-Filtered Grid)
+// =========================================================
+const CN_AMBIENT_ROWS = [
+  '光阴十二月十四日周',
+  '时节风云晴雨星辰夜',
+  '二十三点三十五分流',
+  '电子微光静观此刻分',
+  '阵23:35·38影',
+  '昼夜交替天光流转时',
+  '今日多云微风气温晴',
+  '春朝日落17:24安',
+  '行6840步如常守',
+  '余电84%长亮静候'
+];
+
+function drawHanziMatrix(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawTextFlowAOD(ctx, t, pal, false); ctx.restore(); return; }
+
+  const cols = 11, rows = 10;
+  const pitchX = 36, pitchY = 38;
+  const ox = CX - ((cols - 1) * pitchX) / 2;
+  const oy = CY - ((rows - 1) * pitchY) / 2;
+
+  const grid = CN_AMBIENT_ROWS.map(line =>
+    Array.from(line.padEnd(cols, '时')).slice(0, cols).map(ch => ({ ch, color: BASE.matrixOff, bold: false }))
+  );
+
+  // Row 0 (visible cols 2..8 = 7 cells): MM月DD周X
+  const dateTok = `${String(t.month).padStart(2, '0')}月${String(t.day).padStart(2, '0')}${t.wkCn}`;
+  drawMatrixOverlayRow(grid, 0, dateTok, 2, BASE.silver, true);
+
+  // Row 2 (all 11 cols visible): Chinese time phrase
+  const cnTime = `${toCnNum(t.hours)}点${t.minutes === 0 ? '整' : toCnNum(t.minutes) + '分'}`;
+  drawMatrixOverlayRow(grid, 2, cnTime, Math.floor((cols - cnTime.length) / 2), BASE.white, true);
+
+  // Row 4 (center hero anchor, all 11 cols visible): Exact 23:35 · 38 in Accent
+  const dig = `${t.h}:${t.m}·${t.s}`;
+  drawMatrixOverlayRow(grid, 4, dig, Math.floor((cols - dig.length) / 2), pal.accent, true);
+
+  // Row 6 (all 11 cols visible): Live weather + temp
+  const wTok = `今日${WEATHER_CN[state.weather]}${state.temp}°`;
+  drawMatrixOverlayRow(grid, 6, wTok, Math.floor((cols - wTok.length) / 2), BASE.white, true);
+
+  // Row 7 (all 11 cols visible): Sun event
+  const sunTok = (t.curH >= 6.8 && t.curH <= 17.4) ? '日落17:24' : '日出06:48';
+  drawMatrixOverlayRow(grid, 7, sunTok, Math.floor((cols - sunTok.length) / 2), BASE.silver, true);
+
+  // Row 8 (visible cols 1..9 = 9 cells): Steps
+  const stTok = `步数${state.steps}`;
+  drawMatrixOverlayRow(grid, 8, stTok, Math.floor((cols - stTok.length) / 2), BASE.white, true);
+
+  // Row 9 (visible cols 2..8 = 7 cells): Battery
+  const batTok = `电量${state.bat}%`;
+  const batCol = state.bat <= 20 ? pal.accent : BASE.silver;
+  drawMatrixOverlayRow(grid, 9, batTok, Math.floor((cols - batTok.length) / 2), batCol, true);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const px = ox + c * pitchX;
+      const py = oy + r * pitchY;
+      if (Math.hypot(px - CX, py - CY) > 206) continue;
+      const cell = grid[r][c];
+      const sz = (r === 4 && cell.bold) ? 26 : 22;
+      ctx.font = `${cell.bold ? '700' : '500'} ${sz}px ${CJK_FONT}`;
+      ctx.fillStyle = cell.color;
+      ctx.fillText(cell.ch, px, py);
+    }
+  }
+
+  ctx.restore();
+}
+
+// =========================================================
+// DIR F: Geek Mono Terminal Telemetry Stream
+// =========================================================
+function drawTerminalStream(ctx, t, pal, aod) {
+  clearWatch(ctx);
+  if (aod) { drawTextFlowAOD(ctx, t, pal, true); ctx.restore(); return; }
+
+  const batColor = state.bat <= 20 ? pal.accent : BASE.white;
+  const sunVal = (t.curH >= 6.8 && t.curH <= 17.4) ? '日落 17:24' : '日出 06:48';
+
+  drawTokenRow(ctx, [
+    { text: '> SYS.DATE ', size: 19, weight: '600', family: MONO_FONT, color: BASE.dimText },
+    { text: `${t.year}-${String(t.month).padStart(2, '0')}-${String(t.day).padStart(2, '0')} ${t.wkCn}`, size: 20, weight: '700', family: MONO_CJK_FONT, color: BASE.silver }
+  ], 68, 16);
+
+  drawTokenRow(ctx, [
+    { text: '> SKY.NOW  ', size: 20, weight: '600', family: MONO_FONT, color: BASE.dimText },
+    { text: `${WEATHER_CN[state.weather]} ${state.temp}°C`, size: 23, weight: '700', family: MONO_CJK_FONT, color: BASE.white }
+  ], 106, 16);
+
+  drawTokenRow(ctx, [
+    { text: '> SUN.NEXT ', size: 20, weight: '600', family: MONO_FONT, color: BASE.dimText },
+    { text: sunVal, size: 22, weight: '700', family: MONO_CJK_FONT, color: BASE.silver }
+  ], 144, 16);
+
+  // Oversized breakout terminal clock
+  drawTokenRow(ctx, [
+    { text: `${t.h}:${t.m}`, size: 78, weight: '700', family: MONO_FONT, color: BASE.white },
+    { text: `:${t.s}`, size: 54, weight: '700', family: MONO_FONT, color: pal.accent, dy: 7 }
+  ], 208, 14);
+
+  drawTokenRow(ctx, [
+    { text: '> STEP.DAY ', size: 20, weight: '600', family: MONO_FONT, color: BASE.dimText },
+    { text: `${state.steps.toLocaleString()} 步`, size: 23, weight: '700', family: MONO_CJK_FONT, color: BASE.white }
+  ], 272, 16);
+
+  drawTokenRow(ctx, [
+    { text: '> PWR.BATT ', size: 20, weight: '600', family: MONO_FONT, color: BASE.dimText },
+    { text: `${state.bat}%`, size: 24, weight: '700', family: MONO_FONT, color: batColor }
+  ], 310, 16);
+
+  drawTokenRow(ctx, [
+    { text: '> OLED.UI  ', size: 18, weight: '600', family: MONO_FONT, color: BASE.dimText },
+    { text: 'PURE_TEXT · 0_ICON', size: 18, weight: '600', family: MONO_FONT, color: BASE.soft }
+  ], 348, 16);
+
+  // 1Hz blinking cursor block
+  const blink = (t.seconds % 2 === 0) ? '█' : ' ';
+  drawTokenRow(ctx, [
+    { text: `> VENU4_45MM ${blink}`, size: 17, weight: '600', family: MONO_FONT, color: pal.accent }
+  ], 386, 18);
+
+  ctx.restore();
+}
+
+// =========================================================
+// Boot & Controls
+// =========================================================
+const canvases = new Map();
+
+function setupCanvasHiDPI(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = SIZE * dpr;
+  canvas.height = SIZE * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function buildSwatches() {
+  const bar = document.getElementById('swatchBar');
+  ACCENTS.forEach((a, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'swatch' + (idx === 0 ? ' active' : '');
+    btn.style.setProperty('--swatch-color', a.accent);
+    btn.title = a.name;
+    btn.addEventListener('click', () => {
+      state.accentIdx = idx;
+      document.documentElement.style.setProperty('--accent', a.accent);
+      bar.querySelectorAll('.swatch').forEach((el, i) => el.classList.toggle('active', i === idx));
+    });
+    bar.appendChild(btn);
+  });
+}
+
+function buildGallery() {
+  const gallery = document.getElementById('gallery');
+  FACES.forEach(face => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-index">${face.code}</span>
+        <span class="card-tag">${face.tag}</span>
+      </div>
+      <div class="watch-stage">
+        <div class="watch-shell" title="点击放大到 1:1 真实 454×454 像素">
+          <div class="watch-screen-wrap"><canvas class="watch-canvas"></canvas></div>
+        </div>
+        <span class="scale-caption">Venu 4 45mm · 454×454 AMOLED</span>
+      </div>
+      <div class="card-info">
+        <h2 class="card-title">${face.title}</h2>
+        <p class="card-desc">${face.desc}</p>
+        <div class="chips">${face.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
+        <div class="card-actions">
+          <button class="btn-inspect">1:1 像素细看</button>
+          <button class="btn-fav">☆ 这款对味</button>
+        </div>
+      </div>
+    `;
+    const ctx = setupCanvasHiDPI(card.querySelector('canvas'));
+    canvases.set(face.id, { face, ctx });
+
+    const open = () => openModal(face);
+    card.querySelector('.watch-shell').addEventListener('click', open);
+    card.querySelector('.btn-inspect').addEventListener('click', open);
+
+    const favBtn = card.querySelector('.btn-fav');
+    favBtn.addEventListener('click', () => {
+      if (state.likes.has(face.id)) {
+        state.likes.delete(face.id);
+        favBtn.classList.remove('liked');
+        favBtn.textContent = '☆ 这款对味';
+      } else {
+        state.likes.add(face.id);
+        favBtn.classList.add('liked');
+        favBtn.textContent = '★ 已标记';
+      }
+    });
+    gallery.appendChild(card);
+  });
+}
+
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalCtx = setupCanvasHiDPI(document.getElementById('modalCanvas'));
+
+function openModal(face) {
+  state.modalFaceId = face.id;
+  document.getElementById('modalIndex').textContent = `${face.code} · 454×454 真实像素`;
+  document.getElementById('modalTitle').textContent = face.title;
+  document.getElementById('modalDesc').textContent = face.desc;
+  document.getElementById('modalDetails').innerHTML = face.details
+    .map(d => `<li><strong>${d.k}</strong>${d.v}</li>`)
+    .join('');
+  modalBackdrop.classList.add('open');
+}
+
+function closeModal() {
+  state.modalFaceId = null;
+  modalBackdrop.classList.remove('open');
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.querySelectorAll('#weatherGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.weather = btn.dataset.weather;
+    document.querySelectorAll('#weatherGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.querySelectorAll('#scaleGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const isReal = btn.dataset.scale === 'real';
+    document.body.classList.toggle('real-scale', isReal);
+    document.querySelectorAll('#scaleGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.querySelectorAll('#modeGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll('#modeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.getElementById('toggleSimBtn').addEventListener('click', () => {
+  document.getElementById('simPanel').classList.toggle('open');
+});
+
+function bindSlider(id, key, labelId, fmt) {
+  const input = document.getElementById(id);
+  const label = document.getElementById(labelId);
+  input.addEventListener('input', () => {
+    state[key] = Number(input.value);
+    label.textContent = fmt(state[key]);
+  });
+}
+
+bindSlider('inHour', 'simHour', 'valHour', v => v < 0 ? '实时' : `${String(v).padStart(2, '0')}时`);
+bindSlider('inMin', 'simMin', 'valMin', v => v < 0 ? '实时' : `${String(v).padStart(2, '0')}分`);
+bindSlider('inTemp', 'temp', 'valTemp', v => `${v}°C`);
+bindSlider('inBat', 'bat', 'valBat', v => `${v}%`);
+bindSlider('inSteps', 'steps', 'valSteps', v => v.toLocaleString());
+
+function tick() {
+  const t = getTimeParts();
+  const pal = getAccent();
+  const aod = state.mode === 'aod';
+
+  canvases.forEach(({ face, ctx }) => face.render(ctx, t, pal, aod));
+  if (state.modalFaceId) {
+    const found = canvases.get(state.modalFaceId);
+    if (found) found.face.render(modalCtx, t, pal, aod);
+  }
+  requestAnimationFrame(tick);
+}
+
+buildSwatches();
+buildGallery();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
