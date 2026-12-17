@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(r"e:\garimin")
+ROOT = Path(__file__).resolve().parent.parent
 ASSETS_FONTS = ROOT / "assets" / "fonts"
 OUT_FONTS = ROOT / "watchface" / "resources" / "fonts"
 OUT_DRAWABLES = ROOT / "watchface" / "resources" / "drawables"

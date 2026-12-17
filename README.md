@@ -1,13 +1,47 @@
 # Pixel Horizon · Garmin Venu 4 (45mm) 纯电子表盘
 
-> 为 **Garmin Venu 4 (45mm, 454×454 圆形 AMOLED)** 打造的 Google Pixel Watch / Material 3 风格原生感纯电子表盘。  
-> 彻底反拟物（零指针、零写实贴图、纯黑底色省电护屏），严格执行 **一瞥可读 / 视觉对齐 / 等宽数字** 排版铁律。
+> **电子表不是机械表的电子替身，它本就是一种全新的产品形态——没有指针的束缚，也没有传统机芯的包袱。**  
+> **照搬陀飞轮与瑞士机械表，是对一块发光像素屏的浪费。任何直接复刻传统指针的电子表盘设计，都是偷懒和不负责任的。**
+>
+> *A digital watch is not an electronic imitation of a mechanical timepiece—it is a new form altogether, unbound by physical hands or mechanical complexity.*  
+> *Copying tourbillons and Swiss watchmaking onto a glowing pixel canvas misses the point. Blindly replicating analog hands on a digital watch face is simply lazy and irresponsible.*
 
 ---
 
-## 一、快速使用（远程另一台电脑直取直装）
+> **致所有想靠做表盘赚钱的设计师：**  
+> 别直接搬运换皮我的成品——我已经把 Google Pixel Watch 主创访谈里最核心的设计原理、圆屏硬铁律、20 条中文专业术语与 5 问评审表全部蒸馏整理好了（就在下面和 [`rules/`](rules/) 目录里）。请直接用我这套方法论，去做出属于你自己的好表盘。
+>
+> *To any designer looking to build commercial watch faces: Don't just re-skin or copy-paste these finished faces. I've already distilled the firsthand Google Pixel Watch design interviews, hard circular-screen rules, and design checklists for you below and in [`rules/`](rules/). Take the methodology—and go craft something great of your own.*
 
-- **真机安装包直链**：[`watchface/bin/PixelHorizon.prg`](watchface/bin/PixelHorizon.prg)（Release 编译包，0 Error / 0 Warning）
+---
+
+## 一、蒸馏自 Google Pixel Watch 的设计原理与核心要素（开源共享）
+
+本项目在动手画第一张原型前，先系统梳理了 Google 硬件设计 VP Ivy Ross、Wearables 副总裁 Isabelle Olsson、工业设计总监 Claude Zellweger 及 Wear OS 团队的一手访谈与 Material 3 Expressive 规范，结合佳明 Venu 4 (45mm, 454×454 AMOLED) 实操沉淀出 **5 条通用圆屏电子表盘方法论**：
+
+1. **彻底反拟物 & 治“智能表疲惫”的数据减法**
+   - 零机械指针、零写实贴图、零渐变泛光，只使用属于发光像素屏本身的几何点/线/圆、9×7 无底框像素点阵与高对比排版。
+   - 砍掉心率/压力/卡路里及一切带“打卡焦虑”的步数进度条，全盘只留 5 项必要信息：横向统一字重时间 + 日期 + 简洁当日天气 + 低调电量与步数。
+2. **5 秒 × 150 次/天 · 一瞥可读（最高优先级）**
+   - Google Wear OS 实测用户每天看表超过 150 次、平均每次仅 5 秒；表盘必须在抬腕 **1～2 秒内**让人锁定唯一视觉锚点（时间），看完立刻回到现实生活。
+3. **视觉对齐 & 字库级等宽数字**
+   - 遵循人眼视觉重心（矢量圆点冒号微抬、窄数字 `1` 补偿、弧边安全退距）而非死抠数学坐标；核心 `0–9` 在 BMFont 层直接锁定等宽像素槽位，走秒与分钟切换零左右抖动。
+4. **拥抱圆屏边缘 · 贴边排布与弦宽自适应**
+   - 拒绝把手机方形卡片硬塞进圆框：顺着 `454×454` 圆弧或 60 格边缘把屏幕吃满；纯黑 `#000000` AMOLED 底色配合 `< 5%` 常亮息屏亮屏占比（OPR）与分钟级微位移，兼顾极简质感、续航与防烧屏。
+5. **Google 硬件周审三把尺子**
+   - **人性化（Human）**：不制造焦虑，醒来第一眼只给最顺手的日常决策信息；
+   - **积极乐观（Optimistic）**：纯黑底色下仅以高对比国际橙红 `#FF5A26` 或纯粹白 `#FFFFFF` 点睛，阳光下腕上 35mm 依然醒目；
+   - **大胆辨识度（Daring）**：不做千篇一律的“不丑但平庸”，追求“隔着半张桌子也能一眼认出”的构图签名。
+
+> **完整可复用文档直达：**
+> - [**Google Pixel Watch 设计师访谈精华、20 条全中文设计术语表与 5 问评审表**](rules/pixel-watch-reference.md)
+> - [**本项目圆屏纯电子表盘设计硬铁律**](rules/design-principles.md)
+
+---
+
+## 二、快速使用（远程直取直装）
+
+- **真机安装包直链**：[`watchface/bin/PixelHorizon.prg`](watchface/bin/PixelHorizon.prg)（Garmin Venu 4 45mm Release 包，0 Error / 0 Warning）
 - **手表安装方法**：
   1. 用数据线将 Garmin Venu 4 连上电脑，下载或拷贝 [`watchface/bin/PixelHorizon.prg`](watchface/bin/PixelHorizon.prg)。
   2. 粘贴到手表存储目录 `Internal Storage\GARMIN\APPS\` 下，安全弹出即可佩戴。
@@ -16,7 +50,7 @@
 
 ---
 
-## 二、当前真机包内置 4 合 1 实览（`PixelHorizon.prg`）
+## 三、当前真机包内置 4 合 1 实览（`PixelHorizon.prg`）
 
 > 已将早期的 **「48 点阵环」** 重新接回真机工程，当前 `.prg` 手表端可直接切换以下 **4 套**：
 
@@ -54,7 +88,7 @@
 
 ---
 
-## 三、开发过的全部 20 套表盘图鉴（按 4 个预览页分组）
+## 四、开发过的全部 20 套表盘图鉴（按 4 个预览页分组）
 
 ### 第一组 · 第一代定稿四合一（[`preview/index.html`](preview/index.html)）
 
@@ -198,10 +232,24 @@
 
 ---
 
-## 四、规则与开发文档索引
+## 五、开源协议、版权与免责声明（License & Disclaimers）
 
-- [`rules/design-principles.md`](rules/design-principles.md)：表盘审美与排版硬铁律（彻底反拟物 / 数据减法 / 一瞥可读 / 视觉对齐 / 等宽数字）
+- **开源协议（[`LICENSE`](LICENSE) · `CC BY-NC-SA 4.0`）**：  
+  本项目采用 **知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）** 发布。  
+  个人玩家可免费下载、安装自用、学习及非商用二次创作（须署名并按相同协议共享）；**严禁未经书面授权将本仓库中的成品源码、位图资源、表盘设计图或编译包 `.prg` 用于任何商业用途**（包括但不限于上架各类表盘商店收费/引流、或直接复刻为硬件厂商官方/预装表盘）。  
+  *This repository is licensed under **CC BY-NC-SA 4.0**. Personal use, sideloading, learning, and non-commercial adaptations with attribution are welcome. Commercial redistribution, paid store listings, or official/OEM watch-face adoption of the finished code, assets, or binaries without prior written permission is strictly prohibited.*
+- **品牌与非官方声明（Trademark & Affiliation Disclaimer）**：  
+  本项目为个人独立开源设计实践，与 **Garmin Ltd.** 及 **Google LLC** 无任何官方关联、授权或背书。文中提及的 `Garmin`、`Venu 4`、`Connect IQ`、`Google`、`Pixel Watch` 及 `Material Design` 均为各自权利人的注册商标。  
+  *This is an independent personal project and is not affiliated with, authorized, or endorsed by Garmin Ltd. or Google LLC. All product names and trademarks belong to their respective owners.*
+- **字体协议与侧载风险提示（Fonts & Sideloading Notice）**：  
+  仓库内使用的 `Outfit` 与 `JetBrains Mono` 字体分别遵循其上游 **SIL Open Font License 1.1 (OFL-1.1)** 开源协议。编译产物 `PixelHorizon.prg` 仅在 **Garmin Venu 4 (45mm)** 环境编译并测试，按现状（AS IS）提供，USB 侧载风险由使用者自行承担。
+
+---
+
+## 六、规则与工程文件索引
+
 - [`rules/pixel-watch-reference.md`](rules/pixel-watch-reference.md)：Google Pixel Watch 设计师访谈精华与全中文设计术语表
+- [`rules/design-principles.md`](rules/design-principles.md)：表盘审美与排版硬铁律
 - [`rules/active-projects.md`](rules/active-projects.md)：在途专项进度与交接状态
 - [`CHANGELOG.md`](CHANGELOG.md)：版本变更流水账
 - [`scripts/generate_fonts.py`](scripts/generate_fonts.py)、[`scripts/build.ps1`](scripts/build.ps1) & [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py)：等宽 BMFont 切图、一键编译与自动截图脚本

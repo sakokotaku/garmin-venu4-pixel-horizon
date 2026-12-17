@@ -1,0 +1,37 @@
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+
+Copyright (c) 2026 cywuuu_0096 (sakokotaku)
+
+Full legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+================================================================================
+HUMAN-READABLE SUMMARY (中文 & English)
+================================================================================
+
+[中文摘要]
+本仓库内的表盘源码、位图资源、设计图稿与文档均采用「知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议」（CC BY-NC-SA 4.0）授权：
+- 您可以自由地：
+  1. 个人免费下载 `watchface/bin/PixelHorizon.prg` 安装至个人 Garmin 手表自用；
+  2. 学习、阅读本仓库整理的 Google Pixel Watch 设计方法论、术语表与代码结构；
+  3. 在保留原作者署名且不用于商业用途的前提下进行二次修改并按相同协议分享。
+- 严禁以下行为（除非事先获得原作者书面商业授权）：
+  1. 将本仓库中的成品代码、表盘版式、像素点阵图标或 `.prg` 打包上架任何表盘商店收费、变相引流或用于任何商业目的；
+  2. 未经授权将本仓库的成品表盘直接作为商业手表品牌的官方或预装表盘发布。
+
+[English Summary]
+You are free to:
+- Share — copy and redistribute the material in any medium or format
+- Adapt — remix, transform, and build upon the material
+
+Under the following terms:
+- Attribution — You must give appropriate credit to the original author (cywuuu_0096 / sakokotaku), provide a link to the license, and indicate if changes were made.
+- NonCommercial — You may NOT use the finished watch faces, source code, bitmap assets, or compiled `.prg` binaries for commercial purposes (including paid watch-face store listings, commercial app bundling, or manufacturer pre-installation) without prior written permission from the author.
+- ShareAlike — If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original.
+
+================================================================================
+THIRD-PARTY LICENSES & WARRANTY DISCLAIMER
+================================================================================
+
+- Bundled open-source fonts (`Outfit` and `JetBrains Mono` in `assets/fonts/`) remain licensed under their respective SIL Open Font License 1.1 (OFL-1.1).
+- This project is provided "AS IS", without warranty of any kind, express or implied. Sideloading `.prg` files onto physical Garmin devices is done at your own risk.
+- This is an independent personal project and is not affiliated with, authorized, or endorsed by Garmin Ltd. or Google LLC.

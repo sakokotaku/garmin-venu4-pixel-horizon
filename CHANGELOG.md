@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-17 (开源公开收口：CC BY-NC-SA 4.0 协议、双语宣言、设计原理置顶与跨平台脚本)
+- `LICENSE`：新增 `CC BY-NC-SA 4.0`（署名-非商业性使用-相同方式共享）授权文件，明确保护成品不被商业搬运或直接复用为官方表盘，同时向个人玩家与学习者开放。
+- `README.md`：顶部加入用户亲笔中英双语电子表设计宣言与面向设计师的方法论邀请，增设「Google Pixel Watch 设计原理与核心要素」独立板块，并在底部补齐中英双语版权/防商用/品牌非官方与字体侧载免责声明。
+- `scripts/build.ps1`、`scripts/generate_fonts.py` & `scripts/capture_screenshots.py`：移除硬编码本地盘符路径，改为基于脚本位置的跨平台相对路径定位，并推送至 `origin/main`。
+- 验证：Python 编译检查、PowerShell AST 语法校验及全库文本/路径安全扫描均通过（`TOTAL_PATTERN_HITS=0`），工作区干净。
+
 ## 2026-12-17 (真机实拍可阅读性精修：样式 1 弧字防叠放大 & 样式 2 顶部双行放大)
 - `scripts/generate_fonts.py` & `watchface/resources/fonts/`：新增 `ui_28`（`Ui28`）抗锯齿中文粗体位图字体，供样式 2 顶部气象免眼镜阅读；其余 5 套字体参数原样不变。
 - `watchface/source/PixelHorizonView.mc`：精修样式 1（`1 · 河石贴边` 顶部弧字增至 `36px` 并内收至 `r=195`，拆出独立分隔圆点并改用左右背向对齐消除白色日期与橙色天气接缝重叠，底部弧不动）与样式 2（`2 · 同心秒轨` 顶部改为左 9×7 点阵图标、右上 `28px` 天气温度、右下 `24px` 日期星期两行排布）；样式 3 与样式 4 原封未动。

@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$Root      = "e:\garimin"
+$Root      = Split-Path -Parent $PSScriptRoot
 $Project   = "$Root\watchface"
 $OutDir    = "$Root\watchface\bin"
 $OutPrg    = "$OutDir\PixelHorizon.prg"

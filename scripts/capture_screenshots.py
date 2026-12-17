@@ -17,7 +17,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.edge.options import Options as EdgeOptions
 
-ROOT = Path(r"e:\garimin")
+ROOT = Path(__file__).resolve().parent.parent
 PREVIEW_DIR = ROOT / "preview"
 OUT_DIR = ROOT / "docs" / "screenshots"
 
