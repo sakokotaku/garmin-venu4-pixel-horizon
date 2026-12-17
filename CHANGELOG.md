@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-17 (找回 48 点阵环升级真机 4 合 1 + 补充中文总览 README 并推上 GitHub)
+- `watchface/source/PixelHorizon{Settings,Delegate,View}.mc`：将真机表盘从 3 合 1 升级为 **4 合 1**（`1 · 河石贴边` / `2 · 同心秒轨` / `3 · 48 点阵环` 外圈 `r=220` + 134px 等宽大时间 / `4 · 极昼双轨`），同步更新长按天气/步数热区与 AOD 布局判断。
+- `watchface/bin/PixelHorizon.prg`：经 Connect IQ SDK 9.3.1 (`-w -l 2 -r`) 编译产出 **35.4 KB** Release 真机包（0 Error / 0 Warning）。
+- `README.md`、`rules/active-projects.md` & GitHub：新增中文总览 `README.md` 标注真机 4 合 1 与全部 20 套预览原型，提交并推送至 `origin/main`（`sakokotaku/garmin-venu4-pixel-horizon`）。
+- 验证：`monkeyc -l 2 -r` 零报错零警告、`git status` 确认私钥 `keys/` 与编译中间缓存均未入库、远端 `origin/main` 推送成功。
+
 ## 2026-12-16 (初始化 Git 仓库并推送至 GitHub 私有仓库)
 - `.gitignore`：新增忽略规则，屏蔽 `keys/` 签名私钥（`*.der` / `*.pem`）及 `watchface/bin/` 下的编译中间缓存，单独放行 `watchface/bin/PixelHorizon.prg` 便于跨平台直拷真机。
 - Git & GitHub：初始化本地 `main` 分支，创建并关联私有仓库 `sakokotaku/garmin-venu4-pixel-horizon`，完成工程首次全量提交与推送。

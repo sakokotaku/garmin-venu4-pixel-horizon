@@ -26,6 +26,7 @@
   - 将「一瞥可读、视觉对齐、等宽数字」正式写入 `rules/design-principles.md` 第 4 节作为硬铁律，并新建独立预览页 `preview/pixel-soul.html`；经用户筛选最终拍板「1 河石贴边 / 2 同心秒轨 / 3 极昼双轨」3 合 1 方案。
   - 升级 `scripts/generate_fonts.py` 为时间与秒数 BMFont 锁定等宽数字槽位（`time_118` 81px、`time_104` 71px、`sec_22` 15px）并精简更新 `fonts.xml`（5 套字体）；改写 `PixelHorizonSettings.mc`（3 合 1 菜单与 12 秒彗星拖尾色阶）、`PixelHorizonDelegate.mc`（匹配 3 套布局的长按天气/步数热区）与 `PixelHorizonView.mc`（`1 · 河石贴边` 使用 Venu 4 原生 `NotoSansSCMedium` + `drawRadialText` 弧形排版、`2 · 同心秒轨` 60 格彗星秒轨+读数窗、`3 · 极昼双轨` 62/38 中轴对称分割）。
   - 使用 Connect IQ SDK 9.3.1 以 `-w -l 2 -r` 编译通过 **33.3 KB** Release 真机包 `watchface/bin/PixelHorizon.prg`（**0 Error / 0 Warning**），并已推送至官方 Garmin Venu 4 (45mm) 模拟器运行。
+  - 按用户找回「48 点阵环」的需求，将 `watchface/` 升级恢复为 **4 合 1**（`1 · 河石贴边` / `2 · 同心秒轨` / `3 · 48 点阵环` 外圈 `r=220` + 134px 等宽大时间 / `4 · 极昼双轨`），重新以 `-w -l 2 -r` 编译通过 **35.4 KB** Release 真机包 `watchface/bin/PixelHorizon.prg`；同时新建中文总览 `README.md` 标注真机 4 合 1 与全部 20 套开发原型目录，同步推送至 GitHub 私有仓库 `sakokotaku/garmin-venu4-pixel-horizon`。
 - **当前卡点 / 待用户验收**：
-  1. 用户在已拉起的官方 Garmin Venu 4 (45mm) 模拟器中验收新版 3 合 1 效果（可在模拟器菜单 `File → Edit Persistent Storage` 或手表端长按进入 `Customize → Settings` 切换 `1 · 河石贴边` / `2 · 同心秒轨` / `3 · 极昼双轨` 与橙红/纯白双色，及测试 Low Power Mode 息屏），或直接将 `watchface/bin/PixelHorizon.prg` 拷入真机 `Internal Storage\GARMIN\APPS\` 佩戴实测。
-- **下次第一步入口**：如模拟器或真机实看发现弧形文字字距、字号或热区微调需求，直接修改 `PixelHorizonView.mc` 或 `scripts/generate_fonts.py` 后重编 `PixelHorizon.prg` 即可；确认满意后即可收口结案并归档 `rules/active-projects.md`。
+  1. 用户可在另一台电脑打开 GitHub 仓库查看 `README.md` 全量标注与目录，直接下载 `watchface/bin/PixelHorizon.prg` 拷入 Venu 4 真机 `Internal Storage\GARMIN\APPS\` 佩戴实测，或拉取仓库后双击 `preview/*.html` 浏览全部 20 套原型。
+- **下次第一步入口**：如在另一台电脑或真机上发现细节需微调，直接修改 `PixelHorizonView.mc` 后重编 `PixelHorizon.prg` 并推送即可；确认满意后即可收口结案并归档 `rules/active-projects.md`。

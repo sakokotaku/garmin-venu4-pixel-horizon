@@ -3,19 +3,19 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 module PixelHorizonConfig {
-    const KEY_STYLE = "ph_style"; // 0=河石贴边, 1=同心秒轨, 2=极昼双轨
+    const KEY_STYLE = "ph_style"; // 0=河石贴边, 1=同心秒轨, 2=48点阵环, 3=极昼双轨
     const KEY_COLOR = "ph_color"; // 0=国际橙红 (#FF5A26), 1=纯粹极简白 (#FFFFFF)
 
     function getStyle() as Number {
         var v = Storage.getValue(KEY_STYLE);
-        if (v instanceof Number && v >= 0 && v <= 2) {
+        if (v instanceof Number && v >= 0 && v <= 3) {
             return v;
         }
         return 0;
     }
 
     function setStyle(style as Number) as Void {
-        Storage.setValue(KEY_STYLE, style % 3);
+        Storage.setValue(KEY_STYLE, style % 4);
     }
 
     function getColorMode() as Number {
@@ -34,7 +34,9 @@ module PixelHorizonConfig {
         if (style == 1) {
             return "2 · 同心秒轨";
         } else if (style == 2) {
-            return "3 · 极昼双轨";
+            return "3 · 48点阵环";
+        } else if (style == 3) {
+            return "4 · 极昼双轨";
         }
         return "1 · 河石贴边";
     }
@@ -106,7 +108,7 @@ class PixelHorizonSettingsDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
         if (id == :style) {
-            var nextStyle = (PixelHorizonConfig.getStyle() + 1) % 3;
+            var nextStyle = (PixelHorizonConfig.getStyle() + 1) % 4;
             PixelHorizonConfig.setStyle(nextStyle);
             item.setSubLabel(PixelHorizonConfig.getStyleLabel(nextStyle));
         } else if (id == :color) {

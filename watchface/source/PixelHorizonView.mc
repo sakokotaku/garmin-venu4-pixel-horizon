@@ -29,6 +29,8 @@ class PixelHorizonView extends WatchUi.WatchFace {
     private const COL_SEC        = 0xA6AEBC;
     private const COL_ARC_BOT    = 0x9BA3B2;
     private const COL_MUTED      = 0x8C94A3;
+    private const COL_DAY_DOT    = 0xE6ECF5;
+    private const COL_NIGHT_DOT  = 0x485060;
     private const COL_EDGE_ARC   = 0x282E3A;
     private const COL_TICK_MAJOR = 0x444B59;
     private const COL_TICK_MINOR = 0x22262F;
@@ -170,7 +172,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
         var cx = w / 2;
         var cy = h / 2;
 
-        var style = PixelHorizonConfig.getStyle(); // 0=河石贴边, 1=同心秒轨, 2=极昼双轨
+        var style = PixelHorizonConfig.getStyle(); // 0=河石贴边, 1=同心秒轨, 2=48点阵环, 3=极昼双轨
         var colorMode = PixelHorizonConfig.getColorMode();
         var accent = PixelHorizonConfig.getAccentHex(colorMode);
 
@@ -221,6 +223,11 @@ class PixelHorizonView extends WatchUi.WatchFace {
 
         if (style == 1) {
             drawStyleConcentricTrack(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent, colorMode);
+            return;
+        }
+
+        if (style == 2) {
+            drawStyleDotRing48(dc, cx, cy, curH, riseH, setH, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
             return;
         }
 
@@ -394,7 +401,106 @@ class PixelHorizonView extends WatchUi.WatchFace {
         );
     }
 
-    // Style 3: 极昼双轨 (Expanded 62/38 split sharing single central axis cx=227)
+    // CIQ Arc Angle Mapping: 0°=3 o'clock, 90°=12 o'clock, 180°=9 o'clock, 270°=6 o'clock (CCW)
+    // 24h clock: 00:00=270° (bottom), 06:00=180° (left), 12:00=90° (top), 18:00=0° (right), moving CLOCKWISE
+    private function hourToCiqDeg(h as Float) as Float {
+        var d = 270.0 - (h / 24.0) * 360.0;
+        while (d < 0.0) { d += 360.0; }
+        while (d >= 360.0) { d -= 360.0; }
+        return d;
+    }
+
+    private function drawRingDot(
+        dc as Dc,
+        cx as Number,
+        cy as Number,
+        r as Number,
+        ciqDeg as Float,
+        dotR as Number,
+        color as Number
+    ) as Void {
+        var rad = ciqDeg * Math.PI / 180.0;
+        var px = cx + (Math.cos(rad) * r).toNumber();
+        var py = cy - (Math.sin(rad) * r).toNumber();
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(px, py, dotR);
+    }
+
+    // Style 3: 48 点阵环 (48-dot 24h ring at r=220 + top split weather/date + 134px tabular time)
+    private function drawStyleDotRing48(
+        dc as Dc,
+        cx as Number,
+        cy as Number,
+        curH as Float,
+        riseH as Float,
+        setH as Float,
+        hour as Number,
+        min as Number,
+        sec as Number,
+        monthNum as Number,
+        dayNum as Number,
+        wkStr as String,
+        weatherSprite as Array<String>,
+        weatherLabel as String,
+        tempStr as String,
+        steps as Number,
+        bat as Number,
+        accent as Number
+    ) as Void {
+        var ringR = 220;
+        var curSlot = (curH * 2.0).toNumber() % 48;
+        for (var i = 0; i < 48; i++) {
+            var hVal = i.toFloat() * 0.5;
+            var deg = hourToCiqDeg(hVal);
+            if (i == curSlot) {
+                drawRingDot(dc, cx, cy, ringR, deg, 6, accent);
+            } else if (hVal >= riseH && hVal <= setH) {
+                drawRingDot(dc, cx, cy, ringR, deg, 3, COL_DAY_DOT);
+            } else {
+                drawRingDot(dc, cx, cy, ringR, deg, 2, COL_NIGHT_DOT);
+            }
+        }
+
+        // Top left-sprite + right-text weather & date
+        drawMiniPixelSprite(dc, weatherSprite, cx - 72, 92, 4, accent, 2);
+        dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            cx - 30,
+            92,
+            _fUi24,
+            weatherLabel + " " + tempStr,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+        dc.setColor(COL_SEC, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            cx - 30,
+            122,
+            _fUi20,
+            monthNum.format("%d") + "月" + dayNum.format("%d") + "日 " + wkStr,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+
+        // Hero centered tabular time
+        drawTabularTime(dc, cx, 224, _fTime134, hour, min, 6, 20, COL_WHITE);
+
+        // Centered quiet seconds
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx - 22, 304, 4);
+        dc.setColor(COL_SEC, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx + 8, 304, _fSec28, sec.format("%02d"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        // Bottom calm telemetry
+        dc.setColor((bat <= 20) ? accent : COL_MUTED, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            cx,
+            354,
+            _fUi20,
+            "电量 " + bat.format("%d") + "% · " + formatSteps(steps) + " 步",
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+    }
+
+    // Style 4: 极昼双轨 (Expanded 62/38 split sharing single central axis cx=227)
     private function drawStyleDaylightSplit(
         dc as Dc,
         cx as Number,
@@ -520,11 +626,11 @@ class PixelHorizonView extends WatchUi.WatchFace {
         var ax = cx + sx;
         var ay = cy + sy;
 
-        var timeY = (style == 2) ? (ay - 18) : ay;
+        var timeY = (style == 3) ? (ay - 18) : ay;
         drawTabularTime(dc, ax, timeY, _fTime116, hour, min, 4, 16, COL_AOD_TIME);
 
         if (style != 1) {
-            var subY = (style == 2) ? (ay + 58) : (ay + 88);
+            var subY = (style == 3) ? (ay + 58) : (ay + 88);
             var subTxt = wkStr + " · " + monthNum.format("%d") + "月" + dayNum.format("%d") + "日";
             dc.setColor(COL_AOD_SUB, Graphics.COLOR_TRANSPARENT);
             dc.drawText(ax, subY, _fUi20, subTxt, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);

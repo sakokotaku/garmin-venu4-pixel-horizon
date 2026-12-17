@@ -8,7 +8,7 @@ class PixelHorizonDelegate extends WatchUi.WatchFaceDelegate {
         WatchFaceDelegate.initialize();
     }
 
-    // Layout-aware long-press: jumps to native Weather or Steps on all 3 styles
+    // Layout-aware long-press: jumps to native Weather or Steps on all 4 styles
     function onPress(clickEvent as WatchUi.ClickEvent) as Boolean {
         if (!(Toybox has :Complications)) {
             return false;
@@ -19,8 +19,8 @@ class PixelHorizonDelegate extends WatchUi.WatchFaceDelegate {
         var style = PixelHorizonConfig.getStyle();
 
         try {
-            if (style == 0 || style == 1) {
-                // Style 0 (河石贴边) & Style 1 (同心秒轨): Top = Weather (y <= 155), Bottom = Steps (y >= 300)
+            if (style == 0 || style == 1 || style == 2) {
+                // Style 0 (河石贴边), Style 1 (同心秒轨), Style 2 (48点阵环): Top = Weather, Bottom = Steps
                 if (y <= 155 && (Complications has :COMPLICATION_TYPE_CURRENT_TEMPERATURE)) {
                     Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE));
                     return true;
@@ -30,7 +30,7 @@ class PixelHorizonDelegate extends WatchUi.WatchFaceDelegate {
                     return true;
                 }
             } else if (y >= 274) {
-                // Style 2 (极昼双轨): Lower-left = Weather, Lower-right = Steps
+                // Style 3 (极昼双轨): Lower-left = Weather, Lower-right = Steps
                 if (x < 227 && (Complications has :COMPLICATION_TYPE_CURRENT_TEMPERATURE)) {
                     Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE));
                     return true;
