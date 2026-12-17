@@ -8,10 +8,10 @@
 
 ---
 
-> **致所有想靠做表盘赚钱的设计师：**  
-> 别直接搬运换皮我的成品——我已经把 Google Pixel Watch 主创访谈里最核心的设计原理、圆屏硬铁律、20 条中文专业术语与 5 问评审表全部蒸馏整理好了（就在下面和 [`rules/`](rules/) 目录里）。请直接用我这套方法论，去做出属于你自己的好表盘。
+> **给同行与表盘设计师的一份参考：**  
+> 如果你也打算设计或发布自己的商业表盘，欢迎直接参考我在 [`rules/`](rules/) 里整理的 Google Pixel Watch 设计原则、圆屏排版经验与自查清单——方法论完全开放共享，希望它能帮你做出属于你自己的好作品（本仓库的成品代码与表盘文件仍仅供个人非商用自用）。
 >
-> *To any designer looking to build commercial watch faces: Don't just re-skin or copy-paste these finished faces. I've already distilled the firsthand Google Pixel Watch design interviews, hard circular-screen rules, and design checklists for you below and in [`rules/`](rules/). Take the methodology—and go craft something great of your own.*
+> *A note for fellow watch-face designers: If you're designing watch faces for release or commercial projects, feel free to draw from the Google Pixel Watch design principles, circular-layout notes, and checklists distilled in [`rules/`](rules/). The methodology is shared openly to help you craft your own great work (while the finished code and watch-face binaries remain for personal, non-commercial use).*
 
 ---
 
