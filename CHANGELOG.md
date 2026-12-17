@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-17 (全量 20 套表盘高清圆屏截图归档 & GitHub 视觉画廊上线)
+- `scripts/capture_screenshots.py` & `docs/screenshots/*.png`：新增无头浏览器自动截图脚本，提取全部 4 个预览页共 20 套表盘画布并合成 `480×480` 透明圆角表圈 PNG 截图（全部通过非空白像素校验与人工看图复核）。
+- `README.md`：将首页升级为图文并茂的视觉画廊，顶部 4 列横向展示当前真机 `PixelHorizon.prg` 内置 4 套样式，下方分组嵌入全部 20 套原型大图与收录状态标注，并推送至 `origin/main`。
+- 验证：经 `read_file` 抽检 4 组代表性 PNG 成片清晰无缺字、`git status` 核验仅包含本次 23 个允许文件（私钥 `keys/` 严格屏蔽），远端 `origin/main` 推送成功。
+
 ## 2026-12-17 (找回 48 点阵环升级真机 4 合 1 + 补充中文总览 README 并推上 GitHub)
 - `watchface/source/PixelHorizon{Settings,Delegate,View}.mc`：将真机表盘从 3 合 1 升级为 **4 合 1**（`1 · 河石贴边` / `2 · 同心秒轨` / `3 · 48 点阵环` 外圈 `r=220` + 134px 等宽大时间 / `4 · 极昼双轨`），同步更新长按天气/步数热区与 AOD 布局判断。
 - `watchface/bin/PixelHorizon.prg`：经 Connect IQ SDK 9.3.1 (`-w -l 2 -r`) 编译产出 **35.4 KB** Release 真机包（0 Error / 0 Warning）。
