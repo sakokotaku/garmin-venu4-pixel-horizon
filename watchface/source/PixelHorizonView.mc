@@ -15,6 +15,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
     private var _fTime134 as Graphics.FontType = Graphics.FONT_NUMBER_HOT;
     private var _fTime116 as Graphics.FontType = Graphics.FONT_NUMBER_HOT;
     private var _fSec28   as Graphics.FontType = Graphics.FONT_SMALL;
+    private var _fUi28    as Graphics.FontType = Graphics.FONT_MEDIUM;
     private var _fUi24    as Graphics.FontType = Graphics.FONT_SMALL;
     private var _fUi20    as Graphics.FontType = Graphics.FONT_XTINY;
 
@@ -133,13 +134,14 @@ class PixelHorizonView extends WatchUi.WatchFace {
         _fTime134 = WatchUi.loadResource(Rez.Fonts.Time134) as WatchUi.FontResource;
         _fTime116 = WatchUi.loadResource(Rez.Fonts.Time116) as WatchUi.FontResource;
         _fSec28   = WatchUi.loadResource(Rez.Fonts.Sec28) as WatchUi.FontResource;
+        _fUi28    = WatchUi.loadResource(Rez.Fonts.Ui28) as WatchUi.FontResource;
         _fUi24    = WatchUi.loadResource(Rez.Fonts.Ui24) as WatchUi.FontResource;
         _fUi20    = WatchUi.loadResource(Rez.Fonts.Ui20) as WatchUi.FontResource;
 
         if (Graphics has :getVectorFont) {
             _vArcTop = Graphics.getVectorFont({
                 :face => ["NotoSansSCMedium", "RobotoMedium"] as Array<String>,
-                :size => 28
+                :size => 36
             });
             _vArcBot = Graphics.getVectorFont({
                 :face => ["NotoSansSCMedium", "RobotoMedium"] as Array<String>,
@@ -251,39 +253,43 @@ class PixelHorizonView extends WatchUi.WatchFace {
         bat as Number,
         accent as Number
     ) as Void {
-        var leftTop = wkStr + " · " + monthNum.format("%d") + "月" + dayNum.format("%d") + "日 · ";
+        var leftTop = monthNum.format("%d") + "月" + dayNum.format("%d") + "日 " + wkStr;
         var rightTop = weatherLabel + " " + tempStr;
         var botStr = "电量 " + bat.format("%d") + "% · " + formatSteps(steps) + " 步";
 
-        // Subtle left/right true-edge anchor brackets revealing the 454px active perimeter
+        // Subtle left/right true-edge anchor brackets trimmed cleanly below enlarged top arc
         dc.setColor(COL_EDGE_ARC, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
-        dc.drawArc(cx, cy, 223, Graphics.ARC_COUNTER_CLOCKWISE, 158, 202);
-        dc.drawArc(cx, cy, 223, Graphics.ARC_COUNTER_CLOCKWISE, 338, 22);
+        dc.drawArc(cx, cy, 223, Graphics.ARC_COUNTER_CLOCKWISE, 164, 196);
+        dc.drawArc(cx, cy, 223, Graphics.ARC_COUNTER_CLOCKWISE, 344, 16);
 
         var vTop = _vArcTop;
         if (vTop != null && (dc has :drawRadialText)) {
-            var lw = dc.getTextWidthInPixels(leftTop, vTop);
-            var rw = dc.getTextWidthInPixels(rightTop, vTop);
-            var degPerPx = 180.0 / (Math.PI * 208.0);
-            var leftAngle  = (90.0 + (rw.toFloat() / 2.0) * degPerPx).toNumber();
-            var rightAngle = (90.0 - (lw.toFloat() / 2.0) * degPerPx).toNumber();
+            var lw = dc.getTextWidthInPixels(leftTop, vTop).toFloat();
+            var rw = dc.getTextWidthInPixels(rightTop, vTop).toFloat();
+            var arcR = 195.0;
+            var degPerPx = 180.0 / (Math.PI * arcR);
+            var gapDeg = 5.5;
+            var dotAngle = 90.0 - (((lw - rw) / 2.0) * degPerPx);
+            var leftEndAngle = dotAngle + gapDeg;
+            var rightStartAngle = dotAngle - gapDeg;
 
             dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
             dc.drawRadialText(
                 cx, cy, vTop, leftTop,
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
-                leftAngle, 208, Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
+                Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER,
+                leftEndAngle, 195, Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
             );
+            drawRingDot(dc, cx, cy, 195, dotAngle, 4, COL_SILVER);
             dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
             dc.drawRadialText(
                 cx, cy, vTop, rightTop,
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
-                rightAngle, 208, Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
+                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER,
+                rightStartAngle, 195, Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
             );
         } else {
             dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, 72, _fUi24, leftTop + rightTop, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(cx, 72, _fUi28, leftTop + " · " + rightTop, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 
         drawTabularTime(dc, cx, cy - 4, _fTime134, hour, min, 6, 20, COL_WHITE);
@@ -361,13 +367,24 @@ class PixelHorizonView extends WatchUi.WatchFace {
             dc.drawLine(x1, y1, x2, y2);
         }
 
-        // Top weather + date cleanly inside expanded inner chord
-        var topStr = weatherLabel + " " + tempStr + " · " + monthNum.format("%d") + "/" + dayNum.format("%d") + " " + wkStr;
-        var strW = dc.getTextWidthInPixels(topStr, _fUi24);
-        var blockStartX = cx - ((34 + 10 + strW) / 2);
-        drawMiniPixelSprite(dc, weatherSprite, blockStartX + 17, 92, 4, accent, 2);
+        // Top two-line glasses-free weather + date (left icon, right large weather/temp & date/weekday)
+        drawMiniPixelSprite(dc, weatherSprite, cx - 86, 82, 5, accent, 2);
+        dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            cx - 44,
+            86,
+            _fUi28,
+            weatherLabel + " " + tempStr,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
         dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(blockStartX + 44, 104, _fUi24, topStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(
+            cx - 44,
+            120,
+            _fUi24,
+            monthNum.format("%d") + "月" + dayNum.format("%d") + "日 " + wkStr,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
 
         // Optically balanced [116px HH:MM + 10px gap + 50x48px seconds window]
         var twoDigitW = dc.getTextWidthInPixels("00", _fTime116);

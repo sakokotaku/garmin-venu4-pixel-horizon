@@ -225,6 +225,7 @@ if __name__ == "__main__":
     generate_bmfont("sec_28", "0123456789", JB_SEMI, 28, tabular_digits=True)
 
     # 3. Clean UI typography (Outfit digits + Microsoft YaHei CJK)
+    generate_bmfont("ui_28", ui_chars, OUTFIT_BOLD, 28, CJK_BOLD, 27)
     generate_bmfont("ui_24", ui_chars, OUTFIT_BOLD, 24, CJK_BOLD, 23)
     generate_bmfont("ui_20", ui_chars, OUTFIT_MED, 20, CJK_REG, 19)
 

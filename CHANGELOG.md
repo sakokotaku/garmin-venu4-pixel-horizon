@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-17 (真机实拍可阅读性精修：样式 1 弧字防叠放大 & 样式 2 顶部双行放大)
+- `scripts/generate_fonts.py` & `watchface/resources/fonts/`：新增 `ui_28`（`Ui28`）抗锯齿中文粗体位图字体，供样式 2 顶部气象免眼镜阅读；其余 5 套字体参数原样不变。
+- `watchface/source/PixelHorizonView.mc`：精修样式 1（`1 · 河石贴边` 顶部弧字增至 `36px` 并内收至 `r=195`，拆出独立分隔圆点并改用左右背向对齐消除白色日期与橙色天气接缝重叠，底部弧不动）与样式 2（`2 · 同心秒轨` 顶部改为左 9×7 点阵图标、右上 `28px` 天气温度、右下 `24px` 日期星期两行排布）；样式 3 与样式 4 原封未动。
+- `watchface/bin/PixelHorizon.prg` & `README.md`：以 `-w -l 2 -r` 重新编译 Release 真机包（0 Error / 0 Warning），同步更新说明并推送至 `origin/main`。
+- 验证：`monkeyc -l 2 -r` 零报错零警告、`git diff` 核验样式 3/4 未改动、远端 `origin/main` 推送成功。
+
 ## 2026-12-17 (全量 20 套表盘高清圆屏截图归档 & GitHub 视觉画廊上线)
 - `scripts/capture_screenshots.py` & `docs/screenshots/*.png`：新增无头浏览器自动截图脚本，提取全部 4 个预览页共 20 套表盘画布并合成 `480×480` 透明圆角表圈 PNG 截图（全部通过非空白像素校验与人工看图复核）。
 - `README.md`：将首页升级为图文并茂的视觉画廊，顶部 4 列横向展示当前真机 `PixelHorizon.prg` 内置 4 套样式，下方分组嵌入全部 20 套原型大图与收录状态标注，并推送至 `origin/main`。
