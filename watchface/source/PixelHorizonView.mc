@@ -26,7 +26,8 @@ class PixelHorizonView extends WatchUi.WatchFace {
     private const COL_BG          = 0x000000;
     private const COL_WHITE       = 0xFFFFFF;
     private const COL_BRIGHT_TXT  = 0xE9ECF2;
-    private const COL_DAY_ARC     = 0xEEF2F8;
+    private const COL_SKY_ARC     = 0xB4BECD;
+    private const COL_SLATE_RING  = 0x4A5260;
     private const COL_BAT_ARC     = 0x8F9BB0;
     private const COL_BAT_TRACK   = 0x353D4B;
     private const COL_SILVER      = 0xD8DEE9;
@@ -46,86 +47,86 @@ class PixelHorizonView extends WatchUi.WatchFace {
     private const COL_AOD_TIME    = 0x5E646F;
     private const COL_AOD_SUB     = 0x3A3F49;
 
-    // 9x7 Borderless Pure Electronic Pixel Weather Sprites
+    // Unified crisp 7x7 Borderless Pure Electronic Pixel Weather Sprites (high wrist-size readability)
     // 0 = off, 1 = crisp white dot, 2 = single accent dot
     private const SPRITE_SUNNY as Array<String> = [
-        "000020000",
-        "010000010",
-        "000121000",
-        "201222102",
-        "000121000",
-        "010000010",
-        "000020000"
+        "0002000",
+        "0100010",
+        "0022200",
+        "2022202",
+        "0022200",
+        "0100010",
+        "0002000"
     ];
 
     private const SPRITE_CLOUDY as Array<String> = [
-        "000002000",
-        "000022200",
-        "001102000",
-        "011111000",
-        "111111110",
-        "111111111",
-        "011111110"
+        "0000200",
+        "0002220",
+        "0011020",
+        "0111100",
+        "1111110",
+        "1111111",
+        "0111110"
     ];
 
     private const SPRITE_OVERCAST as Array<String> = [
-        "000000000",
-        "000111000",
-        "001111100",
-        "011111110",
-        "111111111",
-        "011111110",
-        "000000000"
+        "0000000",
+        "0011100",
+        "0111110",
+        "1111111",
+        "1111111",
+        "0111110",
+        "0000000"
     ];
 
     private const SPRITE_RAIN as Array<String> = [
-        "001111000",
-        "011111100",
-        "111111110",
-        "011111100",
-        "000000000",
-        "002020200",
-        "020202000"
+        "0011100",
+        "0111110",
+        "1111111",
+        "0111110",
+        "0000000",
+        "0202020",
+        "2020200"
     ];
 
     private const SPRITE_STORM as Array<String> = [
-        "001111000",
-        "011111100",
-        "111111110",
-        "000022000",
-        "000220000",
-        "000022000",
-        "000200000"
+        "0011100",
+        "0111110",
+        "1111111",
+        "0002200",
+        "0022000",
+        "0002200",
+        "0020000"
     ];
 
     private const SPRITE_SNOW as Array<String> = [
-        "001111000",
-        "011111100",
-        "111111110",
-        "000000000",
-        "002000200",
-        "000020000",
-        "002000200"
+        "0011100",
+        "0111110",
+        "1111111",
+        "0000000",
+        "0200020",
+        "0002000",
+        "0200020"
     ];
 
     private const SPRITE_FOG as Array<String> = [
-        "000000000",
-        "011111110",
-        "000000000",
-        "111121111",
-        "000000000",
-        "011111110",
-        "000000000"
+        "0000000",
+        "0111110",
+        "0000000",
+        "1112111",
+        "0000000",
+        "0111110",
+        "0000000"
     ];
 
     private const SPRITE_NIGHT as Array<String> = [
-        "000111000",
-        "001100020",
-        "011000000",
-        "011000000",
-        "011000100",
-        "001100000",
-        "000111100"
+        "0011100",
+        "0110002",
+        "1100000",
+        "1100000",
+        "1100010",
+        "0110000",
+        "0011100"
     ];
 
     // 7x7 Orbiting Sky-Dome Pixel Sun & Crescent Moon for Style 1 (居中光环 · 日月巡天)
@@ -339,12 +340,12 @@ class PixelHorizonView extends WatchUi.WatchFace {
         if (progress > 1.0) { progress = 1.0; }
         var skyDeg = 180.0 - (progress * 180.0);
 
-        // 2. Full unbroken bright-white upper sky dome arc (180° -> 0° CW) with crisp rounded end-caps
-        dc.setPenWidth(5);
-        dc.setColor(COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
-        dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 180, 0);
-        drawRingDot(dc, cx, cy, ringR, 180.0, 3, COL_DAY_ARC);
-        drawRingDot(dc, cx, cy, ringR, 0.0, 3, COL_DAY_ARC);
+        // 2. Refined thin silver-gray upper sky dome arc (177° -> 3° CW) with clean black horizon gaps (no angular side dashes!)
+        dc.setPenWidth(3);
+        dc.setColor(COL_SKY_ARC, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 177, 3);
+        drawRingDot(dc, cx, cy, ringR, 177.0, 1, COL_SKY_ARC);
+        drawRingDot(dc, cx, cy, ringR, 3.0, 1, COL_SKY_ARC);
 
         // 3. Lower hardware battery arc (center-symmetric contraction from both ends toward 6 o'clock 270°)
         var batClamped = bat;
@@ -362,24 +363,21 @@ class PixelHorizonView extends WatchUi.WatchFace {
             var sInt        = Math.round(batStartDeg).toNumber();
             var eInt        = Math.round(batEndDeg).toNumber();
             var batArcCol   = (batClamped <= 20) ? accent : COL_BAT_ARC;
-            var batPenW     = (batClamped <= 20) ? 5 : 4;
+            var batPenW     = (batClamped <= 20) ? 4 : 3;
             if (eInt > sInt) {
                 dc.setPenWidth(batPenW);
                 dc.setColor(batArcCol, Graphics.COLOR_TRANSPARENT);
                 dc.drawArc(cx, cy, ringR, Graphics.ARC_COUNTER_CLOCKWISE, sInt, eInt);
             }
-            drawRingDot(dc, cx, cy, ringR, batStartDeg, 2, batArcCol);
-            drawRingDot(dc, cx, cy, ringR, batEndDeg, 2, batArcCol);
+            drawRingDot(dc, cx, cy, ringR, batStartDeg, 1, batArcCol);
+            drawRingDot(dc, cx, cy, ringR, batEndDeg, 1, batArcCol);
         }
 
-        // 5. Crisp East/West horizon anchor marks + zenith/50%-battery midpoint ticks
-        dc.setPenWidth(2);
-        dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx - 218, cy, cx - 198, cy);
-        dc.drawLine(cx + 198, cy, cx + 218, cy);
+        // 4. Clean subtle zenith/nadir central reference ticks only (East/West use pure-black seamless gaps)
+        dc.setPenWidth(1);
         dc.setColor(COL_CARDINAL, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx, cy - 216, cx, cy - 200);
-        dc.drawLine(cx, cy + 200, cx, cy + 216);
+        dc.drawLine(cx, cy - 214, cx, cy - 202);
+        dc.drawLine(cx, cy + 202, cx, cy + 214);
 
         // 5. Orbiting 7x7 Pixel Sun (day) or Pixel Crescent Moon (night) with pure-black knockout halo
         var skyRad = skyDeg * Math.PI / 180.0;
@@ -567,39 +565,33 @@ class PixelHorizonView extends WatchUi.WatchFace {
             }
         }
 
-        // Top left-sprite + right-text weather & date
-        drawMiniPixelSprite(dc, weatherSprite, cx - 72, 90, 4, accent, 2);
+        // Top left-sprite + right-text weather & date (unified crisp 7x7 weather icon)
+        drawMiniPixelSprite(dc, weatherSprite, cx - 72, 92, 5, accent, 2);
         dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
-            cx - 30,
-            90,
+            cx - 32,
+            94,
             _fUi24,
             weatherLabel + " " + tempStr,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
         );
         dc.setColor(COL_SEC, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
-            cx - 30,
-            120,
+            cx - 32,
+            124,
             _fUi20,
             monthNum.format("%d") + "月" + dayNum.format("%d") + "日 " + wkStr,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
-        // Hero centered tabular time with accent colon
-        drawTabularTime(dc, cx, 224, _fTime134, hour, min, 6, 20, COL_WHITE, accent);
-
-        // Centered quiet numeric seconds retained below time
-        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx - 22, 304, 4);
-        dc.setColor(COL_SEC, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx + 8, 304, _fSec28, sec.format("%02d"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        // Hero centered tabular time (duplicate numeric seconds removed: sole focus on outer 60-dot seconds ring!)
+        drawTabularTime(dc, cx, 232, _fTime134, hour, min, 6, 20, COL_WHITE, accent);
 
         // Bottom calm telemetry
         dc.setColor((bat <= 20) ? accent : COL_MUTED, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            354,
+            344,
             _fUi20,
             "电量 " + bat.format("%d") + "% · " + formatSteps(steps) + " 步",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -686,7 +678,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
         );
     }
 
-    // Style 5: 纯白秒环 (360° pure-white outer circle + 1Hz orbiting accent seconds dot + inline seconds + lower twin)
+    // Style 5: 冷灰秒环 (Low-luminance bezel-blending slate ring + 4 cardinal breaks + single orbiting accent dot + centered 134px time)
     private function drawStyleWhiteRingSeconds(
         dc as Dc,
         cx as Number,
@@ -706,56 +698,43 @@ class PixelHorizonView extends WatchUi.WatchFace {
     ) as Void {
         var ringR = 212;
 
-        // 1. Uninterrupted 360° pure-white outer circle
-        dc.setPenWidth(5);
-        dc.setColor(COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
+        // 1. Bezel-blending cool slate outer ring + 4 crisp 6px pure-black cardinal breaks (12/3/6/9)
+        dc.setPenWidth(3);
+        dc.setColor(COL_SLATE_RING, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(cx, cy, ringR);
+        drawRingDot(dc, cx, cy, ringR, 90.0, 3, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, 0.0, 3, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, 270.0, 3, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, 180.0, 3, COL_BG);
 
-        // 2. Orbiting accent seconds dot (1Hz on hardware: 0s=90° top, clockwise 6°/sec) with black knockout halo
+        // 2. Sole dynamic focus: orbiting accent seconds dot (1Hz on hardware) with black knockout halo
         var secDeg = 90.0 - (sec.toFloat() * 6.0);
-        drawRingDot(dc, cx, cy, ringR, secDeg, 11, COL_BG);
-        drawRingDot(dc, cx, cy, ringR, secDeg, 7, accent);
+        drawRingDot(dc, cx, cy, ringR, secDeg, 10, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, secDeg, 6, accent);
 
-        // 3. Top centered date & weekday
+        // 3. Top centered date & weekday (lifted 8px to tighten upper breathing room)
         dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            88,
+            78,
             _fUi24,
             monthNum.format("%d") + "月" + dayNum.format("%d") + "日 · " + wkStr,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
-        // 4. Optically centered [116px HH:MM + 10px gap + inline accent seconds]
-        var twoDigitW = dc.getTextWidthInPixels("00", _fTime116);
-        var timeTotalW = (twoDigitW * 2) + 20;
-        var secW = dc.getTextWidthInPixels("00", _fSec28);
-        var gap = 10;
-        var unitW = timeTotalW + gap + secW;
-        var unitLeft = cx - (unitW / 2) + 2;
-        var colonX = unitLeft + twoDigitW + 10;
+        // 4. Centered 134px hero tabular time (duplicate inline seconds removed!)
+        drawTabularTime(dc, cx, 178, _fTime134, hour, min, 6, 20, COL_WHITE, accent);
 
-        drawTabularTime(dc, colonX, 186, _fTime116, hour, min, 5, 17, COL_WHITE, accent);
-
-        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(
-            unitLeft + timeTotalW + gap,
-            206,
-            _fSec28,
-            sec.format("%02d"),
-            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
-        );
-
-        // 5. Lower twin zone: vertical hairline, lower-left weather, lower-right steps & battery
+        // 5. Lower twin zone: vertical hairline, lower-left 7x7 weather, lower-right steps & battery
         dc.setPenWidth(1);
         dc.setColor(COL_BAT_TRACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx, 284, cx, 366);
+        dc.drawLine(cx, 282, cx, 366);
 
-        drawMiniPixelSprite(dc, weatherSprite, 148, 286, 4, accent, 2);
+        drawMiniPixelSprite(dc, weatherSprite, 148, 286, 5, accent, 2);
         dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             148,
-            344,
+            346,
             _fUi24,
             weatherLabel + " " + tempStr,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -779,7 +758,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
         );
     }
 
-    // Style 6: 纯白电量条 (360° pure-white seconds ring + center horizontal battery bar + lower twin)
+    // Style 6: 冷灰电量条 (Bezel-blending cool slate ring + 4 cardinal breaks + center battery bar + clean lower twin)
     private function drawStyleWhiteRingBar(
         dc as Dc,
         cx as Number,
@@ -799,30 +778,34 @@ class PixelHorizonView extends WatchUi.WatchFace {
     ) as Void {
         var ringR = 212;
 
-        // 1. Uninterrupted 360° pure-white outer circle + 1Hz orbiting accent seconds dot
-        dc.setPenWidth(5);
-        dc.setColor(COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
+        // 1. Bezel-blending cool slate outer ring + 4 crisp cardinal breaks + orbiting accent seconds dot
+        dc.setPenWidth(3);
+        dc.setColor(COL_SLATE_RING, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(cx, cy, ringR);
+        drawRingDot(dc, cx, cy, ringR, 90.0, 3, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, 0.0, 3, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, 270.0, 3, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, 180.0, 3, COL_BG);
 
         var secDeg = 90.0 - (sec.toFloat() * 6.0);
-        drawRingDot(dc, cx, cy, ringR, secDeg, 11, COL_BG);
-        drawRingDot(dc, cx, cy, ringR, secDeg, 7, accent);
+        drawRingDot(dc, cx, cy, ringR, secDeg, 10, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, secDeg, 6, accent);
 
         // 2. Top centered date & weekday
         dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            82,
+            78,
             _fUi24,
             monthNum.format("%d") + "月" + dayNum.format("%d") + "日 · " + wkStr,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
         // 3. Centered 116px tabular time
-        drawTabularTime(dc, cx, 174, _fTime116, hour, min, 5, 17, COL_WHITE, accent);
+        drawTabularTime(dc, cx, 170, _fTime116, hour, min, 5, 17, COL_WHITE, accent);
 
         // 4. Center horizontal hardware battery bar (0-100%, <=20% accent alert)
-        var barY = 248;
+        var barY = 246;
         var bx0 = 104;
         var bx1 = 302;
         var batClamped = bat;
@@ -839,7 +822,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
             dc.setColor(isLowBat ? accent : COL_BAT_ARC, Graphics.COLOR_TRANSPARENT);
             dc.drawLine(bx0, barY, curX, barY);
         }
-        dc.setColor(isLowBat ? accent : COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(isLowBat ? accent : COL_SKY_ARC, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(curX, barY, 4);
 
         dc.setColor(isLowBat ? accent : COL_SILVER, Graphics.COLOR_TRANSPARENT);
@@ -851,16 +834,16 @@ class PixelHorizonView extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
-        // 5. Lower twin zone: left weather, right steps & battery
+        // 5. Lower twin zone: left 7x7 weather, right clean steps (zero duplicate battery label!)
         dc.setPenWidth(1);
         dc.setColor(COL_BAT_TRACK, Graphics.COLOR_TRANSPARENT);
         dc.drawLine(cx, 286, cx, 368);
 
-        drawMiniPixelSprite(dc, weatherSprite, 148, 288, 4, accent, 2);
+        drawMiniPixelSprite(dc, weatherSprite, 148, 288, 5, accent, 2);
         dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             148,
-            346,
+            348,
             _fUi24,
             weatherLabel + " " + tempStr,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -869,17 +852,9 @@ class PixelHorizonView extends WatchUi.WatchFace {
         dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             248,
-            306,
+            326,
             _fUi24,
             formatSteps(steps) + " 步",
-            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
-        );
-        dc.setColor(isLowBat ? accent : COL_SILVER, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(
-            248,
-            344,
-            _fUi24,
-            "电量 " + batClamped.format("%d") + "%",
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
         );
     }
@@ -1123,7 +1098,8 @@ class PixelHorizonView extends WatchUi.WatchFace {
         dotR as Number
     ) as Void {
         var rows = sprite.size();
-        var cols = 9;
+        if (rows == 0) { return; }
+        var cols = sprite[0].length();
         var ox = centerX - (((cols - 1) * pitch) / 2);
 
         for (var r = 0; r < rows; r++) {
