@@ -412,6 +412,14 @@
     </div>
 
     <div class="control-group">
+      <span class="control-label">光环天气图</span>
+      <div class="seg-group" id="haloIconGroup">
+        <button class="seg-btn active" data-halo-icon="0">隐藏(推荐)</button>
+        <button class="seg-btn" data-halo-icon="1">显示</button>
+      </div>
+    </div>
+
+    <div class="control-group">
       <button class="toggle-drawer-btn" id="toggleSimBtn">模拟时间 / 数据</button>
     </div>
 
@@ -517,17 +525,38 @@ const PIXEL_WEATHER_9X7 = {
   ]
 };
 
+// 7x7 Orbiting Sky-Dome Pixel Sun & Crescent Moon for Style 1
+const MINI_SUN_7X7 = [
+  '0002000',
+  '0100010',
+  '0022200',
+  '2022202',
+  '0022200',
+  '0100010',
+  '0002000'
+];
+
+const MINI_MOON_7X7 = [
+  '0011100',
+  '0110002',
+  '1100000',
+  '1100000',
+  '1100010',
+  '0110000',
+  '0011100'
+];
+
 const FACES = [
   {
     id: 'centered-halo',
-    code: '款式 1 · 已救回',
-    tag: '全居中垂直对称 · 闭合光环 + 四向微刻',
-    title: '居中光环 × 像素气象（你截图的精修版）',
-    desc: '完整保留你截图里的中轴垂直对称秩序：顶居中微型无底框像素天气 → 天气日期 → 正中零粘连大时间 → 日落倒计时 → 步数电量，下半夜环已提亮闭合。',
-    chips: ['全居中对称排版', '四向极细刻度锚点', '修好冒号不粘连', '微型无底框像素'],
+    code: '款式 1 · 已升级',
+    tag: '上半圈东升西落 · 像素日月巡天',
+    title: '居中光环 × 像素日月巡天',
+    desc: '删掉枯燥的日落倒计时文字！白天像素小太阳沿上半天幕弧从左（东）升到顶再落到右（西），入夜换成像素小弯月同样东升西落；顶部天气图标支持手表端设置自定义隐藏/显示。',
+    chips: ['上半圈东升西落', '白天太阳 / 夜晚弯月', '顶部天气图可自定义', '底部低调数字秒'],
     details: [
-      { k: '完整还原与精修', v: '保留你截图里最耐看的中轴垂直排版、四向微刻度与日落倒计时；同时把像素天气缩小去掉暗点底框，彻底修掉宽数字冒号粘连，并提亮下半夜环使其闭合。' },
-      { k: '构图特点', v: '纯粹的垂直中轴视觉流，和下方两款“下双栏”完全不同，静谧感最强。' }
+      { k: '日月巡天巧思', v: '白天 06:30–17:30 像素太阳从 9 点升起、正午登顶、3 点落下；夜晚自动切换为像素弯月沿同一上半天幕从左升起到右落下，下半圈保留暗灰闭合弧稳住重心。' },
+      { k: '手表端自定义', v: '长按表盘进入设置菜单可一键切换「光环天气图：隐藏（推荐）/ 显示」，默认把像素主角全留给外圈巡天的小太阳与小弯月。' }
     ],
     render: drawStyle1CenteredHalo
   },
@@ -576,6 +605,7 @@ const state = {
   accentIdx: 0,
   weather: 'night',
   mode: 'active',
+  showHaloIcon: false,
   simHour: -1,
   temp: 22,
   bat: 84,
@@ -847,38 +877,137 @@ function drawCommonAOD(ctx, t, pal, isDotRing = false) {
   ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, CY + 64);
 }
 
+function drawCenteredPixelSprite(ctx, grid, centerX, centerY, pitch, pal) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const ox = centerX - ((cols - 1) * pitch) / 2;
+  const oy = centerY - ((rows - 1) * pitch) / 2;
+  const rWhite = pitch * 0.42;
+  const rAcc = pitch * 0.45;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ch = grid[r][c];
+      if (ch === '0') continue;
+      ctx.fillStyle = ch === '2' ? pal.accent : BASE.white;
+      ctx.beginPath();
+      ctx.arc(ox + c * pitch, oy + r * pitch, ch === '2' ? rAcc : rWhite, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawSkyDomeRing(ctx, t, pal) {
+  const ringR = 208;
+  const riseH = 6.5;
+  const setH = 17.5;
+  const isDaytime = t.curH >= riseH && t.curH <= setH;
+
+  let progress = 0.5;
+  if (isDaytime) {
+    progress = (t.curH - riseH) / (setH - riseH);
+  } else {
+    const nightSpan = (riseH + 24) - setH;
+    const elapsedNight = t.curH > setH ? (t.curH - setH) : (t.curH + 24 - setH);
+    progress = elapsedNight / nightSpan;
+  }
+  progress = Math.max(0, Math.min(1, progress));
+  const skyAngle = Math.PI + progress * Math.PI; // PI (9 o'clock East) -> 1.5*PI (12 o'clock) -> 2*PI (3 o'clock West)
+
+  // 1. Lower calm horizon closing arc (3 o'clock -> 6 o'clock -> 9 o'clock)
+  ctx.save();
+  ctx.strokeStyle = '#434C5C';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'butt';
+  ctx.beginPath();
+  ctx.arc(CX, CY, ringR, 0, Math.PI, false);
+  ctx.stroke();
+
+  // 2. Full upper sky dome track (9 o'clock -> 12 o'clock -> 3 o'clock)
+  ctx.strokeStyle = '#5C677B';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(CX, CY, ringR, Math.PI, Math.PI * 2, false);
+  ctx.stroke();
+
+  // 3. Elapsed illuminated sky arc from East up to current sun/moon
+  if (progress > 0.01) {
+    ctx.strokeStyle = isDaytime ? '#EEF2F8' : '#9FAAC0';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(CX, CY, ringR, Math.PI, skyAngle, false);
+    ctx.stroke();
+  }
+
+  // 4. Crisp East/West horizon anchors + subtle zenith/nadir ticks
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = BASE.silver;
+  ctx.beginPath();
+  ctx.moveTo(CX - 218, CY); ctx.lineTo(CX - 198, CY);
+  ctx.moveTo(CX + 198, CY); ctx.lineTo(CX + 218, CY);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#626C7E';
+  ctx.beginPath();
+  ctx.moveTo(CX, CY - 216); ctx.lineTo(CX, CY - 200);
+  ctx.moveTo(CX, CY + 200); ctx.lineTo(CX, CY + 216);
+  ctx.stroke();
+  ctx.restore();
+
+  // 5. Orbiting 7x7 Pixel Sun (day) or Pixel Crescent Moon (night) with pure-black knockout halo
+  const sx = CX + Math.cos(skyAngle) * ringR;
+  const sy = CY + Math.sin(skyAngle) * ringR;
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(sx, sy, 15, 0, Math.PI * 2);
+  ctx.fill();
+  drawCenteredPixelSprite(ctx, isDaytime ? MINI_SUN_7X7 : MINI_MOON_7X7, sx, sy, 3.0, pal);
+}
+
 // =========================================================
-// STYLE 1: Rescued Centered Halo (Your Screenshot, All Bugs Fixed!)
+// STYLE 1: Centered Halo · Upper-Sky East-to-West Pixel Sun/Moon Dome
 // =========================================================
 function drawStyle1CenteredHalo(ctx, t, pal, aod) {
   clearWatch(ctx);
   if (aod) { drawCommonAOD(ctx, t, pal, false); ctx.restore(); return; }
 
-  drawClosedSmoothRing(ctx, t, pal, true);
+  drawSkyDomeRing(ctx, t, pal);
 
-  // Compact borderless 9x7 pixel weather centered at top
-  drawMiniPixelWeather(ctx, state.weather, CX, 66, 5.2, pal);
+  const headerY = state.showHaloIcon ? 132 : 122;
+  const timeY   = state.showHaloIcon ? 224 : 222;
+  const secY    = state.showHaloIcon ? 306 : 304;
+  const botY    = state.showHaloIcon ? 354 : 352;
+
+  if (state.showHaloIcon) {
+    drawMiniPixelWeather(ctx, state.weather, CX, 76, 4.2, pal);
+  }
 
   // Weather + Date centered
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '600 22px Outfit, sans-serif';
   ctx.fillStyle = BASE.silver;
-  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°  ·  ${t.month}/${t.day} ${t.wk}`, CX, 134);
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°  ·  ${t.month}/${t.day} ${t.wk}`, CX, headerY);
 
   // Pure Centered Zero-Overlap Hero Time
-  drawPrecisionTime(ctx, t, pal, { y: 224, size: 116, showInlineSec: false });
+  drawPrecisionTime(ctx, t, pal, { y: timeY, size: 118, showInlineSec: false });
 
-  // Daylight Countdown
+  // Quiet centered numeric seconds replacing sunrise/sunset countdown
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(CX - 22, secY, 4, 0, Math.PI * 2);
+  ctx.fill();
   ctx.textAlign = 'center';
-  ctx.font = '500 20px Outfit, sans-serif';
-  ctx.fillStyle = BASE.silver;
-  ctx.fillText(getDaylightText(t.curH), CX, 314);
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 24px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = '#A6AEBC';
+  ctx.fillText(t.s, CX + 8, secY + 1);
 
   // Steps & Battery
   ctx.font = '500 20px "JetBrains Mono", Outfit, sans-serif';
   ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.soft;
-  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  ${state.bat}%`, CX, 356);
+  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  ${state.bat}%`, CX, botY);
 
   ctx.restore();
 }
@@ -1122,6 +1251,13 @@ document.querySelectorAll('#modeGroup .seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     state.mode = btn.dataset.mode;
     document.querySelectorAll('#modeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.querySelectorAll('#haloIconGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.showHaloIcon = btn.dataset.haloIcon === '1';
+    document.querySelectorAll('#haloIconGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
   });
 });
 

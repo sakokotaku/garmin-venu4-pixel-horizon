@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-23 (居中光环升级为「上半圈东升西落 · 像素日月巡天」并新增光环天气图自定义开关)
+- `watchface/source/PixelHorizonSettings.mc`：手表端原生 `Menu2` 设置菜单新增第 3 项 `光环天气图`（`ph_halo_icon`，默认 `隐藏（推荐）` / 可切换 `显示`）。
+- `watchface/source/PixelHorizonView.mc` & `watchface/bin/PixelHorizon.prg`：将样式 1（`drawStyleCenteredHalo`）重构为上半圈东升西落天幕弧（`r=208`，白天 7×7 像素太阳、入夜 7×7 像素弯月从 9 点升至 12 点再落至 3 点，下半圈暗灰闭合），删掉日出/日落倒计时文字并改配居中数字秒，支持按设置开关顶部像素天气图，同时清理未使用的日落格式化辅助函数；重编 Release 包（43.3 KB）。
+- `preview/index.html`、`docs/screenshots/index-01.png`、`README.md`、`rules/active-projects.md`：同步上半圈像素日月巡天渲染并在控制栏增加「光环天气图」实时切换按钮，重拍并刷新 [index-01.png] 展板与说明。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.3 KB 真机包，人工看图核验白天太阳、夜间弯月与正午开启天气图 3 种状态均清晰无遮挡，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
 ## 2026-12-23 (新 4 合 1 改版：接入 1-1 居中光环与 3-2 全点阵 LED、1-2 改 60 点阵秒环、提亮同心秒轨底圈)
 - `scripts/generate_fonts.py` & `watchface/resources/fonts/{ui_28,ui_24,ui_20}.{fnt,png}`：补齐日出/日落倒计时所需字形 `出落距剩已入明hm` 并重切全部位图字体。
 - `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：撤下「河石贴边」「极昼双轨」，重构为新 4 合 1（`1 · 居中光环` 默认 / `2 · 同心秒轨` 提亮整圈灰白刻度 `#5E687A`/`#AAB4C6` 与拖尾色阶消除视觉偏心 / `3 · 60点阵秒环` 将原 1-2 外圈改为 60 颗均匀灰点秒环+8 秒渐变拖尾并保留居中数字秒 / `4 · 全点阵LED` 移植 5×7 LED 矩阵时间、60 秒点阵环与低功耗点阵 AOD），统一 4 款长按顶天气/底步数热区，重新编译 Release 包（42.6 KB）。

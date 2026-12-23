@@ -23,10 +23,12 @@ class PixelHorizonView extends WatchUi.WatchFace {
     private const COL_BG          = 0x000000;
     private const COL_WHITE       = 0xFFFFFF;
     private const COL_DAY_ARC     = 0xEEF2F8;
+    private const COL_MOON_ARC    = 0x9FAAC0;
+    private const COL_SKY_TRACK   = 0x5C677B;
     private const COL_SILVER      = 0xD8DEE9;
     private const COL_SEC         = 0xA6AEBC;
     private const COL_MUTED       = 0x8C94A3;
-    private const COL_NIGHT_RING  = 0x4C5566;
+    private const COL_NIGHT_RING  = 0x434C5C;
     private const COL_CARDINAL    = 0x626C7E;
     private const COL_TICK_MAJOR  = 0xAAB4C6;
     private const COL_TICK_MINOR  = 0x5E687A;
@@ -117,6 +119,27 @@ class PixelHorizonView extends WatchUi.WatchFace {
         "011000100",
         "001100000",
         "000111100"
+    ];
+
+    // 7x7 Orbiting Sky-Dome Pixel Sun & Crescent Moon for Style 1 (居中光环 · 日月巡天)
+    private const MINI_SUN_7X7 as Array<String> = [
+        "0002000",
+        "0100010",
+        "0022200",
+        "2022202",
+        "0022200",
+        "0100010",
+        "0002000"
+    ];
+
+    private const MINI_MOON_7X7 as Array<String> = [
+        "0011100",
+        "0110002",
+        "1100000",
+        "1100000",
+        "1100010",
+        "0110000",
+        "0011100"
     ];
 
     // Custom 5x7 Hardware LED Dot-Matrix Digits (0-9) for Style 4 (全点阵 LED)
@@ -219,7 +242,8 @@ class PixelHorizonView extends WatchUi.WatchFace {
         var bat = System.getSystemStats().battery.toNumber();
 
         if (style == 0) {
-            drawStyleCenteredHalo(dc, cx, cy, curH, riseH, setH, hour, min, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
+            var showHaloIcon = (PixelHorizonConfig.getHaloWeatherIcon() == 1);
+            drawStyleCenteredHalo(dc, cx, cy, curH, riseH, setH, isDaytime, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent, showHaloIcon);
             return;
         }
 
@@ -236,7 +260,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
         drawStyleGiantMatrix(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
     }
 
-    // Style 1 (Default): 居中光环 (1-1: Closed 24h smooth day/night ring + centered pixel weather + daylight countdown)
+    // Style 1 (Default): 居中光环 · 日月巡天 (Upper-sky East-to-West pixel sun/moon dome + optional top weather sprite)
     private function drawStyleCenteredHalo(
         dc as Dc,
         cx as Number,
@@ -244,8 +268,10 @@ class PixelHorizonView extends WatchUi.WatchFace {
         curH as Float,
         riseH as Float,
         setH as Float,
+        isDaytime as Boolean,
         hour as Number,
         min as Number,
+        sec as Number,
         monthNum as Number,
         dayNum as Number,
         wkStr as String,
@@ -254,69 +280,96 @@ class PixelHorizonView extends WatchUi.WatchFace {
         tempStr as String,
         steps as Number,
         bat as Number,
-        accent as Number
+        accent as Number,
+        showHaloIcon as Boolean
     ) as Void {
-        var ringR = 216;
+        var ringR = 208;
 
-        // 1. Full closed night base circle
-        dc.setPenWidth(4);
+        // 1. East-to-West progress across upper sky dome (0.0=9 o'clock East -> 0.5=12 o'clock Zenith -> 1.0=3 o'clock West)
+        var progress = 0.5;
+        if (isDaytime) {
+            var daySpan = setH - riseH;
+            if (daySpan < 1.0) { daySpan = 12.0; }
+            progress = (curH - riseH) / daySpan;
+        } else {
+            var nightSpan = (riseH + 24.0) - setH;
+            if (nightSpan < 1.0) { nightSpan = 12.0; }
+            var elapsedNight = (curH > setH) ? (curH - setH) : (curH + 24.0 - setH);
+            progress = elapsedNight / nightSpan;
+        }
+        if (progress < 0.0) { progress = 0.0; }
+        if (progress > 1.0) { progress = 1.0; }
+        var skyDeg = 180.0 - (progress * 180.0);
+
+        // 2. Lower calm horizon closing arc (180° -> 360° CCW) + Upper full sky dome track (180° -> 0° CW)
+        dc.setPenWidth(3);
         dc.setColor(COL_NIGHT_RING, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(cx, cy, ringR);
+        dc.drawArc(cx, cy, ringR, Graphics.ARC_COUNTER_CLOCKWISE, 180, 0);
 
-        // 2. Bright white daytime arc with crisp round end-caps
-        if (setH > riseH && (setH - riseH) < 23.5) {
-            var riseDeg = hourToCiqDeg(riseH);
-            var setDeg  = hourToCiqDeg(setH);
-            dc.setPenWidth(6);
-            dc.setColor(COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, Math.round(riseDeg).toNumber(), Math.round(setDeg).toNumber());
-            drawRingDot(dc, cx, cy, ringR, riseDeg, 3, COL_DAY_ARC);
-            drawRingDot(dc, cx, cy, ringR, setDeg, 3, COL_DAY_ARC);
+        dc.setPenWidth(4);
+        dc.setColor(COL_SKY_TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 180, 0);
+
+        // 3. Elapsed illuminated sky path from East (180°) up to current sun/moon position
+        var activeArcCol = isDaytime ? COL_DAY_ARC : COL_MOON_ARC;
+        var skyDegInt = Math.round(skyDeg).toNumber();
+        if (skyDegInt < 179) {
+            dc.setPenWidth(5);
+            dc.setColor(activeArcCol, Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 180, skyDegInt);
+            drawRingDot(dc, cx, cy, ringR, 180.0, 2, activeArcCol);
         }
 
-        // 3. Four crisp cardinal ticks (00 / 06 / 12 / 18)
+        // 4. Crisp East/West horizon anchor marks + subtle zenith/nadir ticks
         dc.setPenWidth(2);
         dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx, cy - 204, cx, cy - 224);
+        dc.drawLine(cx - 218, cy, cx - 198, cy);
+        dc.drawLine(cx + 198, cy, cx + 218, cy);
         dc.setColor(COL_CARDINAL, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx + 204, cy, cx + 224, cy);
-        dc.drawLine(cx, cy + 204, cx, cy + 224);
-        dc.drawLine(cx - 204, cy, cx - 224, cy);
+        dc.drawLine(cx, cy - 216, cx, cy - 200);
+        dc.drawLine(cx, cy + 200, cx, cy + 216);
 
-        // 4. Current-time cursor dot with pure-black knockout halo
-        var curDeg = hourToCiqDeg(curH);
-        drawRingDot(dc, cx, cy, ringR, curDeg, 10, COL_BG);
-        drawRingDot(dc, cx, cy, ringR, curDeg, 7, accent);
+        // 5. Orbiting 7x7 Pixel Sun (day) or Pixel Crescent Moon (night) with pure-black knockout halo
+        var skyRad = skyDeg * Math.PI / 180.0;
+        var sx = cx + (Math.cos(skyRad) * ringR).toNumber();
+        var sy = cy - (Math.sin(skyRad) * ringR).toNumber();
+        dc.setColor(COL_BG, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(sx, sy, 15);
+        drawCenteredPixelSprite(dc, isDaytime ? MINI_SUN_7X7 : MINI_MOON_7X7, sx, sy, 3, accent, 1);
 
-        // 5. Centered 9x7 borderless pixel weather + single-line weather/date
-        drawMiniPixelSprite(dc, weatherSprite, cx, 64, 5, accent, 2);
+        // 6. Optional top pixel weather icon (customizable in on-watch Settings -> 光环天气图)
+        var headerY = showHaloIcon ? 132 : 122;
+        var timeY   = showHaloIcon ? 224 : 222;
+        var secY    = showHaloIcon ? 306 : 304;
+        var botY    = showHaloIcon ? 354 : 352;
+
+        if (showHaloIcon) {
+            drawMiniPixelSprite(dc, weatherSprite, cx, 76, 4, accent, 2);
+        }
+
         dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            132,
+            headerY,
             _fUi24,
             weatherLabel + " " + tempStr + " · " + monthNum.format("%d") + "/" + dayNum.format("%d") + " " + wkStr,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
-        // 6. Hero centered tabular time with accent circular colon
-        drawTabularTime(dc, cx, 224, _fTime134, hour, min, 6, 20, COL_WHITE, accent);
+        // 7. Hero centered tabular time with accent circular colon
+        drawTabularTime(dc, cx, timeY, _fTime134, hour, min, 6, 20, COL_WHITE, accent);
 
-        // 7. Real sunrise/sunset countdown
-        dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(
-            cx,
-            314,
-            _fUi20,
-            formatDaylightText(curH, riseH, setH),
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-        );
+        // 8. Quiet centered numeric seconds (cleanly replacing sunrise/sunset text)
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx - 22, secY, 4);
+        dc.setColor(COL_SEC, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx + 8, secY, _fSec28, sec.format("%02d"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // 8. Calm steps & battery telemetry
+        // 9. Calm steps & battery telemetry
         dc.setColor((bat <= 20) ? accent : COL_MUTED, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            356,
+            botY,
             _fUi20,
             formatSteps(steps) + " 步 · " + bat.format("%d") + "%",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -606,15 +659,6 @@ class PixelHorizonView extends WatchUi.WatchFace {
         }
     }
 
-    // CIQ Arc Angle Mapping: 0°=3 o'clock, 90°=12 o'clock, 180°=9 o'clock, 270°=6 o'clock (CCW)
-    // 24h clock: 00:00=270° (bottom), 06:00=180° (left), 12:00=90° (top), 18:00=0° (right), moving CLOCKWISE
-    private function hourToCiqDeg(h as Float) as Float {
-        var d = 270.0 - (h / 24.0) * 360.0;
-        while (d < 0.0) { d += 360.0; }
-        while (d >= 360.0) { d -= 360.0; }
-        return d;
-    }
-
     private function drawRingDot(
         dc as Dc,
         cx as Number,
@@ -655,6 +699,40 @@ class PixelHorizonView extends WatchUi.WatchFace {
         dc.setColor(colonColor, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(colonX, cy - 3 - halfGap, dotR);
         dc.fillCircle(colonX, cy - 3 + halfGap, dotR);
+    }
+
+    private function drawCenteredPixelSprite(
+        dc as Dc,
+        sprite as Array<String>,
+        centerX as Number,
+        centerY as Number,
+        pitch as Number,
+        accent as Number,
+        dotR as Number
+    ) as Void {
+        var rows = sprite.size();
+        if (rows == 0) { return; }
+        var cols = sprite[0].length();
+        var ox = centerX - (((cols - 1) * pitch) / 2);
+        var oy = centerY - (((rows - 1) * pitch) / 2);
+
+        for (var r = 0; r < rows; r++) {
+            var line = sprite[r];
+            for (var c = 0; c < cols; c++) {
+                var ch = line.substring(c, c + 1);
+                if (ch == null || ch.equals("0")) {
+                    continue;
+                }
+                var px = ox + (c * pitch);
+                var py = oy + (r * pitch);
+                if (ch.equals("2")) {
+                    dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+                } else {
+                    dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
+                }
+                dc.fillCircle(px, py, dotR);
+            }
+        }
     }
 
     private function drawMiniPixelSprite(
@@ -737,28 +815,6 @@ class PixelHorizonView extends WatchUi.WatchFace {
             dc.setColor(COL_AOD_SUB, Graphics.COLOR_TRANSPARENT);
             dc.drawText(ax, ay + 88, _fUi20, subTxt, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
-    }
-
-    private function formatHourMin(hVal as Float) as String {
-        var totalMins = (hVal * 60.0 + 0.5).toNumber();
-        if (totalMins < 0) { totalMins = 0; }
-        var hh = (totalMins / 60) % 24;
-        var mm = totalMins % 60;
-        return hh.format("%02d") + ":" + mm.format("%02d");
-    }
-
-    private function formatDaylightText(curH as Float, riseH as Float, setH as Float) as String {
-        if (curH < riseH) {
-            var mins = ((riseH - curH) * 60.0 + 0.5).toNumber();
-            if (mins < 0) { mins = 0; }
-            return "距日出 " + (mins / 60).format("%d") + "h" + (mins % 60).format("%02d") + "m";
-        }
-        if (curH <= setH) {
-            var mins2 = ((setH - curH) * 60.0 + 0.5).toNumber();
-            if (mins2 < 0) { mins2 = 0; }
-            return "日落 " + formatHourMin(setH) + " · 剩 " + (mins2 / 60).format("%d") + "h" + (mins2 % 60).format("%02d") + "m";
-        }
-        return "已入夜 · 日出 " + formatHourMin(riseH);
     }
 
     private function formatSteps(steps as Number) as String {

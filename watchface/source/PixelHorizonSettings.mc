@@ -3,8 +3,9 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 module PixelHorizonConfig {
-    const KEY_STYLE = "ph_style"; // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED
-    const KEY_COLOR = "ph_color"; // 0=国际橙红 (#FF5A26), 1=纯粹极简白 (#FFFFFF)
+    const KEY_STYLE     = "ph_style";     // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED
+    const KEY_COLOR     = "ph_color";     // 0=国际橙红 (#FF5A26), 1=纯粹极简白 (#FFFFFF)
+    const KEY_HALO_ICON = "ph_halo_icon"; // 0=隐藏(推荐), 1=显示 (仅作用于 1·居中光环 顶部像素天气图)
 
     function getStyle() as Number {
         var v = Storage.getValue(KEY_STYLE);
@@ -28,6 +29,25 @@ module PixelHorizonConfig {
 
     function setColorMode(mode as Number) as Void {
         Storage.setValue(KEY_COLOR, mode % 2);
+    }
+
+    function getHaloWeatherIcon() as Number {
+        var v = Storage.getValue(KEY_HALO_ICON);
+        if (v instanceof Number && v >= 0 && v <= 1) {
+            return v;
+        }
+        return 0;
+    }
+
+    function setHaloWeatherIcon(show as Number) as Void {
+        Storage.setValue(KEY_HALO_ICON, show % 2);
+    }
+
+    function getHaloIconLabel(show as Number) as String {
+        if (show == 1) {
+            return "显示";
+        }
+        return "隐藏（推荐）";
     }
 
     function getStyleLabel(style as Number) as String {
@@ -97,6 +117,7 @@ class PixelHorizonSettingsMenu extends WatchUi.Menu2 {
 
         var style = PixelHorizonConfig.getStyle();
         var color = PixelHorizonConfig.getColorMode();
+        var haloIcon = PixelHorizonConfig.getHaloWeatherIcon();
 
         addItem(new WatchUi.MenuItem(
             "表盘样式",
@@ -109,6 +130,13 @@ class PixelHorizonSettingsMenu extends WatchUi.Menu2 {
             "点缀配色",
             PixelHorizonConfig.getColorLabel(color),
             :color,
+            null
+        ));
+
+        addItem(new WatchUi.MenuItem(
+            "光环天气图",
+            PixelHorizonConfig.getHaloIconLabel(haloIcon),
+            :halo_icon,
             null
         ));
     }
@@ -129,6 +157,10 @@ class PixelHorizonSettingsDelegate extends WatchUi.Menu2InputDelegate {
             var nextColor = (PixelHorizonConfig.getColorMode() + 1) % 2;
             PixelHorizonConfig.setColorMode(nextColor);
             item.setSubLabel(PixelHorizonConfig.getColorLabel(nextColor));
+        } else if (id == :halo_icon) {
+            var nextIcon = (PixelHorizonConfig.getHaloWeatherIcon() + 1) % 2;
+            PixelHorizonConfig.setHaloWeatherIcon(nextIcon);
+            item.setSubLabel(PixelHorizonConfig.getHaloIconLabel(nextIcon));
         }
     }
 
