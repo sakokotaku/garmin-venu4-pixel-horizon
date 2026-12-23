@@ -3,20 +3,21 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 module PixelHorizonConfig {
-    const KEY_STYLE     = "ph_style";     // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED
+    const KEY_STYLE     = "ph_style";     // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED, 4=纯白秒环
     const KEY_COLOR     = "ph_color";     // 0=国际橙红 (#FF5A26), 1=纯粹极简白 (#FFFFFF)
     const KEY_HALO_ICON = "ph_halo_icon"; // 0=隐藏(推荐), 1=显示 (仅作用于 1·居中光环 顶部像素天气图)
+    const STYLE_COUNT   = 5;
 
     function getStyle() as Number {
         var v = Storage.getValue(KEY_STYLE);
-        if (v instanceof Number && v >= 0 && v <= 3) {
+        if (v instanceof Number && v >= 0 && v < STYLE_COUNT) {
             return v;
         }
         return 0;
     }
 
     function setStyle(style as Number) as Void {
-        Storage.setValue(KEY_STYLE, style % 4);
+        Storage.setValue(KEY_STYLE, style % STYLE_COUNT);
     }
 
     function getColorMode() as Number {
@@ -57,6 +58,8 @@ module PixelHorizonConfig {
             return "3 · 60点阵秒环";
         } else if (style == 3) {
             return "4 · 全点阵LED";
+        } else if (style == 4) {
+            return "5 · 纯白秒环";
         }
         return "1 · 居中光环";
     }
@@ -150,7 +153,7 @@ class PixelHorizonSettingsDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
         if (id == :style) {
-            var nextStyle = (PixelHorizonConfig.getStyle() + 1) % 4;
+            var nextStyle = (PixelHorizonConfig.getStyle() + 1) % PixelHorizonConfig.STYLE_COUNT;
             PixelHorizonConfig.setStyle(nextStyle);
             item.setSubLabel(PixelHorizonConfig.getStyleLabel(nextStyle));
         } else if (id == :color) {

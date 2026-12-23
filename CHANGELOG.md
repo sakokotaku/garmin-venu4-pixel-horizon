@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-23 (款式 3/4 升级为「整圈纯白大圆环 + 橙红圆点秒针」，真机扩充为 5 合 1)
+- `preview/index.html` & `docs/screenshots/{index-03,index-04}.png`：将款式 3 与款式 4 外圈升级为 360° 完整纯白大圆环（`#EEF2F8`）+ 60fps 平滑滚动橙红圆点秒针（带纯黑隔离圈），款式 3 中轴横条同步转为冷静电量进度条避免重复走秒，下双栏移除日落冗余行并刷新两张高清圆屏截图。
+- `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：将真机表盘从 4 合 1 扩充为 **5 合 1**，新增第 5 款 **`5 · 纯白秒环`**（`drawStyleWhiteRingSeconds`，完整 360° 亮白大圆环 + 1Hz 硬件秒点 + 光学居中时间与右下数字秒 + 左天气/右步数电量下双栏），补齐样式 5 左下天气/右下步数长按热区，重新编译 Release 包（44.4 KB）。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 44.4 KB 真机包，人工看图核验 `index-03.png` 与 `index-04.png` 外环饱满清晰、下双栏对齐无重叠，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
 ## 2026-12-23 (居中光环下半电量弧改为两侧对称向 6 点居中收缩)
 - `watchface/source/PixelHorizonView.mc`、`watchface/bin/PixelHorizon.prg`、`preview/index.html` & `docs/screenshots/index-01.png`：将样式 1（`drawStyleCenteredHalo`）下半电量弧从单向（左→右）改为以 6 点（`270°`）为中心向左右对称展开/收缩（`270° ± bat%×86°`），确保 1%～100% 任意电量下整表左右重心恒稳不偏斜，低电 `≤20%` 时正底居中亮起橙红预警弧；重编 Release 包（43.5 KB）并刷新 `index-01.png`。
 - 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.5 KB 真机包，人工看图核验 84% 正常电量与 18% 低电预警两种状态均严格左右对称，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。

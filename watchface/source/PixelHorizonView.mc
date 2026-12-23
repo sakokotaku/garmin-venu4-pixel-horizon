@@ -196,7 +196,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
         var cx = w / 2;
         var cy = h / 2;
 
-        var style = PixelHorizonConfig.getStyle(); // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED
+        var style = PixelHorizonConfig.getStyle(); // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED, 4=纯白秒环
         var colorMode = PixelHorizonConfig.getColorMode();
         var accent = PixelHorizonConfig.getAccentHex(colorMode);
 
@@ -256,7 +256,12 @@ class PixelHorizonView extends WatchUi.WatchFace {
             return;
         }
 
-        drawStyleGiantMatrix(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
+        if (style == 3) {
+            drawStyleGiantMatrix(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
+            return;
+        }
+
+        drawStyleWhiteRingSeconds(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
     }
 
     // Style 1 (Default): 居中光环 · 日月巡天 (Upper-sky East-to-West pixel sun/moon dome + optional top weather sprite)
@@ -644,6 +649,99 @@ class PixelHorizonView extends WatchUi.WatchFace {
             _fUi20,
             formatSteps(steps) + " 步 · " + bat.format("%d") + "%",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+    }
+
+    // Style 5: 纯白秒环 (360° pure-white outer circle + 1Hz orbiting accent seconds dot + inline seconds + lower twin)
+    private function drawStyleWhiteRingSeconds(
+        dc as Dc,
+        cx as Number,
+        cy as Number,
+        hour as Number,
+        min as Number,
+        sec as Number,
+        monthNum as Number,
+        dayNum as Number,
+        wkStr as String,
+        weatherSprite as Array<String>,
+        weatherLabel as String,
+        tempStr as String,
+        steps as Number,
+        bat as Number,
+        accent as Number
+    ) as Void {
+        var ringR = 212;
+
+        // 1. Uninterrupted 360° pure-white outer circle
+        dc.setPenWidth(5);
+        dc.setColor(COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(cx, cy, ringR);
+
+        // 2. Orbiting accent seconds dot (1Hz on hardware: 0s=90° top, clockwise 6°/sec) with black knockout halo
+        var secDeg = 90.0 - (sec.toFloat() * 6.0);
+        drawRingDot(dc, cx, cy, ringR, secDeg, 11, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, secDeg, 7, accent);
+
+        // 3. Top centered date & weekday
+        dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            cx,
+            88,
+            _fUi24,
+            monthNum.format("%d") + "月" + dayNum.format("%d") + "日 · " + wkStr,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+
+        // 4. Optically centered [116px HH:MM + 10px gap + inline accent seconds]
+        var twoDigitW = dc.getTextWidthInPixels("00", _fTime116);
+        var timeTotalW = (twoDigitW * 2) + 20;
+        var secW = dc.getTextWidthInPixels("00", _fSec28);
+        var gap = 10;
+        var unitW = timeTotalW + gap + secW;
+        var unitLeft = cx - (unitW / 2) + 2;
+        var colonX = unitLeft + twoDigitW + 10;
+
+        drawTabularTime(dc, colonX, 186, _fTime116, hour, min, 5, 17, COL_WHITE, accent);
+
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            unitLeft + timeTotalW + gap,
+            206,
+            _fSec28,
+            sec.format("%02d"),
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+
+        // 5. Lower twin zone: vertical hairline, lower-left weather, lower-right steps & battery
+        dc.setPenWidth(1);
+        dc.setColor(COL_BAT_TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(cx, 284, cx, 366);
+
+        drawMiniPixelSprite(dc, weatherSprite, 148, 286, 4, accent, 2);
+        dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            148,
+            344,
+            _fUi24,
+            weatherLabel + " " + tempStr,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+
+        dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            248,
+            304,
+            _fUi24,
+            formatSteps(steps) + " 步",
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+        dc.setColor((bat <= 20) ? accent : COL_SILVER, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            248,
+            342,
+            _fUi24,
+            "电量 " + bat.format("%d") + "%",
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
         );
     }
 
