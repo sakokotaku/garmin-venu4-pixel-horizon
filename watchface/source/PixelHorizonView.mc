@@ -307,7 +307,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
         drawRingDot(dc, cx, cy, ringR, 180.0, 3, COL_DAY_ARC);
         drawRingDot(dc, cx, cy, ringR, 0.0, 3, COL_DAY_ARC);
 
-        // 3. Lower hardware battery arc (Left 184° = 0% -> Bottom 270° = 50% -> Right 356° = 100%)
+        // 3. Lower hardware battery arc (center-symmetric contraction from both ends toward 6 o'clock 270°)
         var batClamped = bat;
         if (batClamped < 0) { batClamped = 0; }
         if (batClamped > 100) { batClamped = 100; }
@@ -317,16 +317,19 @@ class PixelHorizonView extends WatchUi.WatchFace {
         dc.drawArc(cx, cy, ringR, Graphics.ARC_COUNTER_CLOCKWISE, 184, 356);
 
         if (batClamped > 0) {
-            var batEndDeg = 184.0 + (batClamped.toFloat() / 100.0) * 172.0;
-            var batEndInt = Math.round(batEndDeg).toNumber();
-            var batArcCol = (batClamped <= 20) ? accent : COL_BAT_ARC;
-            var batPenW   = (batClamped <= 20) ? 5 : 4;
-            if (batEndInt > 184) {
+            var halfSpan    = (batClamped.toFloat() / 100.0) * 86.0;
+            var batStartDeg = 270.0 - halfSpan;
+            var batEndDeg   = 270.0 + halfSpan;
+            var sInt        = Math.round(batStartDeg).toNumber();
+            var eInt        = Math.round(batEndDeg).toNumber();
+            var batArcCol   = (batClamped <= 20) ? accent : COL_BAT_ARC;
+            var batPenW     = (batClamped <= 20) ? 5 : 4;
+            if (eInt > sInt) {
                 dc.setPenWidth(batPenW);
                 dc.setColor(batArcCol, Graphics.COLOR_TRANSPARENT);
-                dc.drawArc(cx, cy, ringR, Graphics.ARC_COUNTER_CLOCKWISE, 184, batEndInt);
+                dc.drawArc(cx, cy, ringR, Graphics.ARC_COUNTER_CLOCKWISE, sInt, eInt);
             }
-            drawRingDot(dc, cx, cy, ringR, 184.0, 2, batArcCol);
+            drawRingDot(dc, cx, cy, ringR, batStartDeg, 2, batArcCol);
             drawRingDot(dc, cx, cy, ringR, batEndDeg, 2, batArcCol);
         }
 

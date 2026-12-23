@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-23 (居中光环下半电量弧改为两侧对称向 6 点居中收缩)
+- `watchface/source/PixelHorizonView.mc`、`watchface/bin/PixelHorizon.prg`、`preview/index.html` & `docs/screenshots/index-01.png`：将样式 1（`drawStyleCenteredHalo`）下半电量弧从单向（左→右）改为以 6 点（`270°`）为中心向左右对称展开/收缩（`270° ± bat%×86°`），确保 1%～100% 任意电量下整表左右重心恒稳不偏斜，低电 `≤20%` 时正底居中亮起橙红预警弧；重编 Release 包（43.5 KB）并刷新 `index-01.png`。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.5 KB 真机包，人工看图核验 84% 正常电量与 18% 低电预警两种状态均严格左右对称，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
 ## 2026-12-23 (居中光环上半弧统一为整条亮白双色环，增强对称与辨识度)
 - `watchface/source/PixelHorizonView.mc`、`watchface/bin/PixelHorizon.prg`、`preview/index.html` & `docs/screenshots/index-01.png`：将样式 1（`drawStyleCenteredHalo`）上半天幕弧从按进度截断改为整条贯通亮白弧（`#EEF2F8` + 圆形端点），像素太阳/弯月在其上顺滑东升西落，下半弧保持冷灰电量弧（`≤20%` 橙红预警），形成强烈“上白下灰”对称双色环视觉；重编 Release 包（43.4 KB）并刷新 `index-01.png`。
 - 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.4 KB 真机包，人工看图核验白天太阳与夜间弯月+低电预警状态均对称清晰，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。

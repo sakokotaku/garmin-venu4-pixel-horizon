@@ -552,10 +552,10 @@ const FACES = [
     code: '款式 1 · 已升级',
     tag: '上半圈像素日月巡天 · 下半圈手表电量弧',
     title: '居中光环 × 像素日月巡天',
-    desc: '上天幕管昼夜、下地平线管续航！上半圈白天像素太阳/夜晚像素弯月东升西落；下半圈为 0%–100% 冷静电量弧（≤20% 变橙红提醒），正底刻度天然标出 50% 电量；顶部天气图支持手表设置自定义隐藏/显示。',
-    chips: ['上半圈东升西落日月', '下半圈 0–100% 电量弧', '低电 ≤20% 橙红预警', '顶部天气图可自定义'],
+    desc: '上白下灰对称双色环：上半整条亮白弧由白天像素太阳/夜晚像素弯月东升西落；下半冷灰电量弧从左右两端对称向 6 点正底收缩（任何电量都不偏心，≤20% 亮橙预警）；顶部天气图支持手表端自定义开关。',
+    chips: ['上白下灰双色环', '像素日月东升西落', '电量两侧对称收缩', '顶部天气图可自定义'],
     details: [
-      { k: '上下分工零废线', v: '上半天幕 0%→50%→100%（左升→顶→右落）展示白天太阳/夜晚弯月；下半圈同步采用左→右（0%→50%→100%）呈现剩余电量，平时低调冷银灰，≤20% 自动亮橙预警。' },
+      { k: '恒稳左右对称设计', v: '上半弧保持整条亮白不截断、日月居中巡天；下半电量弧从左右两端同步向正底 6 点居中收缩，彻底消除单侧进度条在低电量时的视觉偏心，≤20% 自动亮橙预警。' },
       { k: '手表端自定义', v: '长按表盘进入设置菜单可一键切换「光环天气图：隐藏（推荐）/ 显示」，默认把像素主角全留给外圈巡天的小太阳与小弯月。' }
     ],
     render: drawStyle1CenteredHalo
@@ -923,25 +923,27 @@ function drawSkyDomeRing(ctx, t, pal) {
   ctx.arc(CX, CY, ringR, Math.PI, Math.PI * 2, false);
   ctx.stroke();
 
-  // 2. Lower hardware battery arc (Left 176° = 0% -> Bottom 90° = 50% -> Right 4° = 100%, CCW in Canvas)
+  // 2. Lower hardware battery arc (center-symmetric contraction from both ends toward 6 o'clock 90° in Canvas)
   const batPct = Math.max(0, Math.min(100, state.bat));
-  const batStart = (176 * Math.PI) / 180;
-  const batFullEnd = (4 * Math.PI) / 180;
+  const trackStart = (4 * Math.PI) / 180;
+  const trackEnd = (176 * Math.PI) / 180;
   ctx.strokeStyle = '#353D4B';
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(CX, CY, ringR, batStart, batFullEnd, true);
+  ctx.arc(CX, CY, ringR, trackStart, trackEnd, false);
   ctx.stroke();
 
   if (batPct > 0) {
-    const batEnd = ((176 - (batPct / 100) * 172) * Math.PI) / 180;
+    const halfSpanDeg = (batPct / 100) * 86;
+    const a0 = ((90 - halfSpanDeg) * Math.PI) / 180;
+    const a1 = ((90 + halfSpanDeg) * Math.PI) / 180;
     const isLowBat = batPct <= 20;
     ctx.strokeStyle = isLowBat ? pal.accent : '#8F9BB0';
     ctx.lineWidth = isLowBat ? 5 : 4;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(CX, CY, ringR, batStart, batEnd, true);
+    ctx.arc(CX, CY, ringR, a0, a1, false);
     ctx.stroke();
   }
 
