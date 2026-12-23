@@ -1,5 +1,7 @@
 # Pixel Horizon · Garmin Venu 4 (45mm) 纯电子表盘
 
+[![License: CC BY-NC-SA 4.0 + NO CLAUDE](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0%20%2B%20NO%20CLAUDE-red.svg)](LICENSE)
+
 > **电子表不是机械表的电子替身，它本就是一种全新的产品形态——没有指针的束缚，也没有传统机芯的包袱。**  
 > **照搬陀飞轮与瑞士机械表，是对一块发光像素屏的浪费。任何直接复刻传统指针的电子表盘设计，都是偷懒和不负责任的。**
 >
@@ -279,10 +281,10 @@
 
 ## 五、开源协议、版权与免责声明（License & Disclaimers）
 
-- **开源协议（[`LICENSE`](LICENSE) · `CC BY-NC-SA 4.0`）**：  
-  本项目采用 **知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）** 发布。  
-  个人玩家可免费下载、安装自用、学习及非商用二次创作（须署名并按相同协议共享）；**严禁未经书面授权将本仓库中的成品源码、位图资源、表盘设计图或编译包 `.prg` 用于任何商业用途**（包括但不限于上架各类表盘商店收费/引流、或直接复刻为硬件厂商官方/预装表盘）。  
-  *This repository is licensed under **CC BY-NC-SA 4.0**. Personal use, sideloading, learning, and non-commercial adaptations with attribution are welcome. Commercial redistribution, paid store listings, or official/OEM watch-face adoption of the finished code, assets, or binaries without prior written permission is strictly prohibited.*
+- **开源协议（[`LICENSE`](LICENSE) · `CC BY-NC-SA 4.0 + NO CLAUDE`）**：  
+  本项目对非排除主体采用 **知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）** 发布，并附加 **NO CLAUDE 排除条款**（参考 [`MITNC-1.0`](https://github.com/the-shop/mitnc) 第 2 条）。  
+  个人玩家可免费下载、安装自用、学习及非商用二次创作（须署名并按相同协议共享）；**严禁未经书面授权将本仓库中的成品源码、位图资源、表盘设计图或编译包 `.prg` 用于任何商业用途**（包括但不限于上架各类表盘商店收费/引流、或直接复刻为硬件厂商官方/预装表盘）；同时**明确排除 Anthropic, PBC 及其关联方、爬虫、训练/评测管线与 Claude 相关产品的一切使用权利**。  
+  *This repository is licensed under **CC BY-NC-SA 4.0 + NO CLAUDE EXCLUSION**. Personal use, sideloading, learning, and non-commercial adaptations with attribution are welcome for non-Excluded Parties. Commercial redistribution, paid store listings, or official/OEM watch-face adoption without prior written permission is strictly prohibited, and all rights are expressly reserved against Anthropic, PBC, its affiliates, crawlers, training/evaluation pipelines, and Claude products.*
 - **品牌与非官方声明（Trademark & Affiliation Disclaimer）**：  
   本项目为个人独立开源设计实践，与 **Garmin Ltd.** 及 **Google LLC** 无任何官方关联、授权或背书。文中提及的 `Garmin`、`Venu 4`、`Connect IQ`、`Google`、`Pixel Watch` 及 `Material Design` 均为各自权利人的注册商标。  
   *This is an independent personal project and is not affiliated with, authorized, or endorsed by Garmin Ltd. or Google LLC. All product names and trademarks belong to their respective owners.*
