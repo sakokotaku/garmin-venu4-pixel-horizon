@@ -485,43 +485,43 @@ const WEATHER_LABELS = {
   night:  '晴夜'
 };
 
-// Refined compact 9x7 borderless pixel weather sprites (zero dim background grid!)
+// Unified crisp 7x7 borderless pixel weather sprites (zero fine-grain noise at 35mm wrist size!)
 const PIXEL_WEATHER_9X7 = {
   sunny: [
-    '000020000',
-    '010000010',
-    '000121000',
-    '201222102',
-    '000121000',
-    '010000010',
-    '000020000'
+    '0002000',
+    '0100010',
+    '0022200',
+    '2022202',
+    '0022200',
+    '0100010',
+    '0002000'
   ],
   cloudy: [
-    '000002000',
-    '000022200',
-    '001102000',
-    '011111000',
-    '111111110',
-    '111111111',
-    '011111110'
+    '0000200',
+    '0002220',
+    '0011020',
+    '0111100',
+    '1111110',
+    '1111111',
+    '0111110'
   ],
   rain: [
-    '001111000',
-    '011111100',
-    '111111110',
-    '011111100',
-    '000000000',
-    '002020200',
-    '020202000'
+    '0011100',
+    '0111110',
+    '1111111',
+    '0111110',
+    '0000000',
+    '0202020',
+    '2020200'
   ],
   night: [
-    '000111000',
-    '001100020',
-    '011000000',
-    '011000000',
-    '011000100',
-    '001100000',
-    '000111100'
+    '0011100',
+    '0110002',
+    '1100000',
+    '1100000',
+    '1100010',
+    '0110000',
+    '0011100'
   ]
 };
 
@@ -562,40 +562,40 @@ const FACES = [
   },
   {
     id: 'dot-top-split',
-    code: '款式 2 · 已升级',
-    tag: '60 颗点阵秒环 · 顶拼气象 + 数字秒',
-    title: '60 点阵秒环 × 顶拼气象 + 数字秒',
-    desc: '把外圈从 48 颗昼夜点阵升级为更直观的 60 颗秒针点阵环：整圈均匀清晰灰点托底、每 5 秒锚点略亮，橙红当前秒点带 8 颗短渐变拖尾，同时保留时间下方居中数字秒。',
-    chips: ['60 颗均匀灰点秒环', '8 秒短渐变彗星拖尾', '保留居中数字秒', '顶部左画右字'],
+    code: '款式 2 · 真机精修',
+    tag: '60 颗点阵秒环 · 单一秒针焦点',
+    title: '60 点阵秒环 × 顶拼气象',
+    desc: '外圈 60 颗冷灰圆点秒环自然融入物理表圈显屏大；已去掉时间下方重复数字秒消除双秒针打架，把全盘唯一动态焦点留给外圈橙红彗星秒点，天气图同步收拢为利落 7×7 符号。',
+    chips: ['冷灰点阵消黑边', '单一外圈彗星秒针', '无双秒针干扰', '利落 7×7 像素天气'],
     details: [
-      { k: '秒针直观化升级', v: '放弃原先外圈 24h 日升日落点阵，改为 60 颗圆点按 1 秒 1 格顺时针推进，一眼可读秒且全圈均衡不偏心。' },
-      { k: '外环细节', v: '每 5 秒点略大提亮作锚点，其余底点清晰可见，当前秒点以橙红/纯白高亮并附 8 颗平滑渐隐拖尾。' }
+      { k: '真机实拍精修', v: '取消时间下方重复数字秒，避免与外圈 60 点阵秒环同时跳动分散注意力；晴夜图标统一为高对比 7×7 实心弯月。' },
+      { k: '消解物理黑边', v: '离散冷灰点阵自然融入 Venu 4 宽黑表圈，比实线白框视觉更显屏大。' }
     ],
     render: drawStyle2DotTopSplit
   },
   {
     id: 'bar-split',
-    code: '款式 3 · 已升级',
-    tag: '纯白整圈圆点秒针 · 中轴电量条 + 下双栏',
-    title: '纯白秒环 × 电量横条',
-    desc: '外圈升级为完整纯白大圆环 + 橙红圆点平滑走秒（真机为 1Hz 每秒一格），中轴横条顺势改为冷静的 0%–100% 电量进度条避免重复走秒，下方左像素天气 / 右步数电量。',
-    chips: ['360° 纯白整圈大圆环', '圆点平滑走秒(真机1Hz)', '中轴冷静电量横条', '下双栏无日落干扰'],
+    code: '款式 3 · 真机精修',
+    tag: '冷灰 4 断口秒环 · 中轴电量条 + 精简下双栏',
+    title: '冷灰秒环 × 电量横条',
+    desc: '针对真机实测“纯白贴边圆环显表小”，外圈降噪为与黑表圈融为一体的冷灰细环（#4A5260）+ 四向纯黑极细断口；右下栏同步去掉与横条重复的电量文字，只留大号步数。',
+    chips: ['冷灰环消黑边显屏大', '12/3/6/9 四向纯黑断口', '橙红圆点唯一秒针', '零重复下双栏'],
     details: [
-      { k: '视觉与分工', v: '整圈均质纯白圆环彻底稳住视觉重心，一颗带黑边隔离的橙红圆点绕圈走 60 秒；中轴横条转为硬件电量进度（≤20% 变橙红），与外环秒针互不重复。' },
+      { k: '降噪显屏大', v: '将 5px 纯白外框退让为 3px 冷灰（#4A5260）并在四正点压出纯黑断口，既消除实体厚黑边割裂感，又让橙红秒点更跳脱。' },
       { k: '真机刷新说明', v: '网页预览支持 60fps 丝滑连续滚动；佳明 Venu 4 真机亮屏硬件上限为 1Hz（每秒稳稳推进 6°）。' }
     ],
     render: drawStyle3BarSplit
   },
   {
     id: 'classic-split',
-    code: '款式 4 · 已升级',
-    tag: '纯白整圈圆点秒针 · 数字秒 + 下双栏',
-    title: '纯白秒环 × 数字秒下双栏',
-    desc: '极简高辨识度方案：外圈完整纯白大圆环 + 橙红圆点走秒，正中大时间配右下角数字秒，下方左像素天气与右双行大号步数电量（已去掉日落冗余项），同步纳入真机 5 合 1 第 5 款。',
-    chips: ['360° 纯白整圈大圆环', '圆点秒针 + 右下数字秒', '下双栏大字号', '已扩充进真机 5 合 1'],
+    code: '款式 4 · 真机精修',
+    tag: '冷灰 4 断口秒环 · 正中大时间 + 下双栏',
+    title: '冷灰秒环 × 居中大字下双栏',
+    desc: '彻底解决真机两处痛点：外圈降噪为冷灰细环（#4A5260）+ 四向断口消解物理厚黑边；取消右下角重复数字秒，主时间升级正中大字并整体上提，唯一动态焦点归于外圈橙红秒点。',
+    chips: ['冷灰环消黑边显屏大', '去双秒针居中大时间', '四向精密断口', '已进真机 8 合 1（样式 5）'],
     details: [
-      { k: '读时效率', v: '整圈亮白外环无视觉偏斜，抬手 0.2 秒扫清时间、天气、步数与电量；长按左下看天气、右下看步数。' },
-      { k: '真机扩展收录', v: '作为本次扩展第 5 套（5 · 纯白秒环）编入真机 PixelHorizon.prg，手表端设置菜单一键切换。' }
+      { k: '真机实拍精修', v: '砍掉右下重复数字秒后主时间可完整居中放大，顶部与主时间整体上提 8px 消除上方空旷感，搭配利落 7×7 像素天气更耐看。' },
+      { k: '真机收录', v: '对应真机 8 合 1 中的「5 · 冷灰秒环」，长按左下看天气、右下看步数。' }
     ],
     render: drawStyle4ClassicSplit
   }
@@ -756,10 +756,11 @@ function drawClosedDotRing60(ctx, t, pal) {
 
 function drawMiniPixelWeather(ctx, weatherKey, centerX, topY, pitch, pal) {
   const grid = PIXEL_WEATHER_9X7[weatherKey];
-  const cols = 9, rows = 7;
+  const rows = grid.length;
+  const cols = grid[0].length;
   const ox = centerX - ((cols - 1) * pitch) / 2;
-  const rWhite = pitch * 0.36;
-  const rAcc = pitch * 0.39;
+  const rWhite = pitch * 0.38;
+  const rAcc = pitch * 0.41;
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -812,13 +813,21 @@ function drawPrecisionTime(ctx, t, pal, opts = {}) {
 
 function drawPureWhiteSecondsRing(ctx, t, pal) {
   const ringR = 212;
-  // Uninterrupted 360° crisp bright-white outer circle
+  // Low-luminance bezel-blending cool slate ring (#4A5260) + 4 pure-black cardinal breaks
   ctx.save();
-  ctx.strokeStyle = '#EEF2F8';
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#4A5260';
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(CX, CY, ringR, 0, Math.PI * 2);
   ctx.stroke();
+
+  ctx.fillStyle = '#000000';
+  [0, 90, 180, 270].forEach(d => {
+    const r = degToRad(d);
+    ctx.beginPath();
+    ctx.arc(CX + Math.cos(r) * ringR, CY + Math.sin(r) * ringR, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
 
   // Smooth 60fps orbiting accent dot (0s = 12 o'clock, clockwise) with pure-black knockout halo
   const secRad = degToRad(t.secFloat * 6);
@@ -826,38 +835,41 @@ function drawPureWhiteSecondsRing(ctx, t, pal) {
   const ny = CY + Math.sin(secRad) * ringR;
   ctx.fillStyle = '#000000';
   ctx.beginPath();
-  ctx.arc(nx, ny, 11, 0, Math.PI * 2);
+  ctx.arc(nx, ny, 10, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = pal.accent;
   ctx.beginPath();
-  ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+  ctx.arc(nx, ny, 6.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
 
-function drawLowerTwinZone(ctx, t, pal, topY = 280) {
+function drawLowerTwinZone(ctx, t, pal, topY = 280, showBattery = true) {
   ctx.strokeStyle = BASE.divider;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(CX, topY + 4);
-  ctx.lineTo(CX, topY + 76);
+  ctx.lineTo(CX, topY + 78);
   ctx.stroke();
 
-  drawMiniPixelWeather(ctx, state.weather, 150, topY + 8, 4.8, pal);
+  drawMiniPixelWeather(ctx, state.weather, 150, topY + 8, 5.2, pal);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '600 22px Outfit, sans-serif';
   ctx.fillStyle = BASE.white;
-  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 150, topY + 64);
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 150, topY + 66);
 
   ctx.textAlign = 'left';
   ctx.font = '600 22px "JetBrains Mono", Outfit, sans-serif';
   ctx.fillStyle = BASE.white;
-  ctx.fillText(`${state.steps.toLocaleString()} 步`, 248, topY + 24);
-
-  ctx.font = '600 22px "JetBrains Mono", Outfit, sans-serif';
-  ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.silver;
-  ctx.fillText(`电量 ${state.bat}%`, 248, topY + 58);
+  if (showBattery) {
+    ctx.fillText(`${state.steps.toLocaleString()} 步`, 248, topY + 24);
+    ctx.font = '600 22px "JetBrains Mono", Outfit, sans-serif';
+    ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.silver;
+    ctx.fillText(`电量 ${state.bat}%`, 248, topY + 58);
+  } else {
+    ctx.fillText(`${state.steps.toLocaleString()} 步`, 248, topY + 44);
+  }
 }
 
 function drawCommonAOD(ctx, t, pal, isDotRing = false) {
@@ -935,13 +947,13 @@ function drawSkyDomeRing(ctx, t, pal) {
   progress = Math.max(0, Math.min(1, progress));
   const skyAngle = Math.PI + progress * Math.PI; // PI (9 o'clock East) -> 1.5*PI (12 o'clock) -> 2*PI (3 o'clock West)
 
-  // 1. Full unbroken bright-white upper sky dome arc (9 o'clock -> 12 o'clock -> 3 o'clock)
+  // 1. Refined thin silver-gray upper sky dome arc (177° -> 3° with clean pure-black horizon gaps, no side dashes!)
   ctx.save();
-  ctx.strokeStyle = '#EEF2F8';
-  ctx.lineWidth = 5.5;
+  ctx.strokeStyle = '#B4BECD';
+  ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(CX, CY, ringR, Math.PI, Math.PI * 2, false);
+  ctx.arc(CX, CY, ringR, (183 * Math.PI) / 180, (357 * Math.PI) / 180, false);
   ctx.stroke();
 
   // 2. Lower hardware battery arc (center-symmetric contraction from both ends toward 6 o'clock 90° in Canvas)
@@ -961,25 +973,19 @@ function drawSkyDomeRing(ctx, t, pal) {
     const a1 = ((90 + halfSpanDeg) * Math.PI) / 180;
     const isLowBat = batPct <= 20;
     ctx.strokeStyle = isLowBat ? pal.accent : '#8F9BB0';
-    ctx.lineWidth = isLowBat ? 5 : 4;
+    ctx.lineWidth = isLowBat ? 4 : 3;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.arc(CX, CY, ringR, a0, a1, false);
     ctx.stroke();
   }
 
-  // 4. Crisp East/West horizon anchors + zenith/50%-battery midpoint ticks
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = BASE.silver;
-  ctx.beginPath();
-  ctx.moveTo(CX - 218, CY); ctx.lineTo(CX - 198, CY);
-  ctx.moveTo(CX + 198, CY); ctx.lineTo(CX + 218, CY);
-  ctx.stroke();
-
+  // 3. Subtle zenith/nadir central reference ticks only (East/West seamless pure-black horizon breaks)
+  ctx.lineWidth = 1.5;
   ctx.strokeStyle = '#626C7E';
   ctx.beginPath();
-  ctx.moveTo(CX, CY - 216); ctx.lineTo(CX, CY - 200);
-  ctx.moveTo(CX, CY + 200); ctx.lineTo(CX, CY + 216);
+  ctx.moveTo(CX, CY - 214); ctx.lineTo(CX, CY - 202);
+  ctx.moveTo(CX, CY + 202); ctx.lineTo(CX, CY + 214);
   ctx.stroke();
   ctx.restore();
 
@@ -1041,7 +1047,7 @@ function drawStyle1CenteredHalo(ctx, t, pal, aod) {
 }
 
 // =========================================================
-// STYLE 2: 60-Dot Seconds Ring + Top Left/Right Split + Centered Numeric Seconds
+// STYLE 2: 60-Dot Seconds Ring + Top Left/Right Split (Single Seconds Focus!)
 // =========================================================
 function drawStyle2DotTopSplit(ctx, t, pal, aod) {
   clearWatch(ctx);
@@ -1049,44 +1055,34 @@ function drawStyle2DotTopSplit(ctx, t, pal, aod) {
 
   drawClosedDotRing60(ctx, t, pal);
 
-  // Top Left: compact 9x7 borderless pixel weather
-  drawMiniPixelWeather(ctx, state.weather, 158, 86, 4.8, pal);
+  // Top Left: crisp 7x7 borderless pixel weather
+  drawMiniPixelWeather(ctx, state.weather, 158, 90, 5.2, pal);
 
   // Top Right: crisp Weather + Temp + Date
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = '700 25px Outfit, sans-serif';
   ctx.fillStyle = BASE.white;
-  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 198, 94);
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 196, 96);
 
   ctx.font = '500 19px Outfit, sans-serif';
   ctx.fillStyle = BASE.soft;
-  ctx.fillText(`${t.month}月${t.day}日 ${t.wk}`, 198, 124);
+  ctx.fillText(`${t.month}月${t.day}日 ${t.wk}`, 196, 126);
 
-  // Center Hero Time
-  drawPrecisionTime(ctx, t, pal, { y: 224, size: 118, showInlineSec: false });
-
-  // Centered quiet numeric seconds retained below time
-  ctx.fillStyle = pal.accent;
-  ctx.beginPath();
-  ctx.arc(CX - 22, 304, 4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '600 24px "JetBrains Mono", Outfit, sans-serif';
-  ctx.fillStyle = '#A6AEBC';
-  ctx.fillText(t.s, CX + 8, 305);
+  // Center Hero Time (duplicate numeric seconds removed!)
+  drawPrecisionTime(ctx, t, pal, { y: 232, size: 120, showInlineSec: false });
 
   // Bottom Centered Battery & Steps
+  ctx.textAlign = 'center';
   ctx.font = '500 20px "JetBrains Mono", Outfit, sans-serif';
   ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.soft;
-  ctx.fillText(`电量 ${state.bat}%  ·  ${state.steps.toLocaleString()} 步`, CX, 354);
+  ctx.fillText(`电量 ${state.bat}%  ·  ${state.steps.toLocaleString()} 步`, CX, 344);
 
   ctx.restore();
 }
 
 // =========================================================
-// STYLE 3: Pure-White Seconds Ring + Horizontal Battery Bar + Lower Twin
+// STYLE 3: Cool-Slate 4-Break Seconds Ring + Battery Bar + Clean Lower Twin
 // =========================================================
 function drawStyle3BarSplit(ctx, t, pal, aod) {
   clearWatch(ctx);
@@ -1098,12 +1094,12 @@ function drawStyle3BarSplit(ctx, t, pal, aod) {
   ctx.textBaseline = 'middle';
   ctx.font = '600 22px Outfit, sans-serif';
   ctx.fillStyle = BASE.silver;
-  ctx.fillText(`${t.month}月${t.day}日  ·  ${t.wk}`, CX, 82);
+  ctx.fillText(`${t.month}月${t.day}日  ·  ${t.wk}`, CX, 78);
 
-  drawPrecisionTime(ctx, t, pal, { y: 174, size: 118, showInlineSec: false });
+  drawPrecisionTime(ctx, t, pal, { y: 170, size: 118, showInlineSec: false });
 
-  // Horizontal Battery Bar (replaces duplicate 60s bar now that outer ring is seconds!)
-  const barY = 248;
+  // Horizontal Battery Bar
+  const barY = 246;
   const bx0 = 104, bx1 = 308;
   const batPct = Math.max(0, Math.min(100, state.bat));
   const ratio = batPct / 100;
@@ -1127,7 +1123,7 @@ function drawStyle3BarSplit(ctx, t, pal, aod) {
     ctx.stroke();
   }
 
-  ctx.fillStyle = isLowBat ? pal.accent : '#EEF2F8';
+  ctx.fillStyle = isLowBat ? pal.accent : '#B4BECD';
   ctx.beginPath();
   ctx.arc(curX, barY, 4, 0, Math.PI * 2);
   ctx.fill();
@@ -1137,12 +1133,12 @@ function drawStyle3BarSplit(ctx, t, pal, aod) {
   ctx.fillStyle = isLowBat ? pal.accent : BASE.silver;
   ctx.fillText(`${batPct}%`, bx1 + 12, barY + 1);
 
-  drawLowerTwinZone(ctx, t, pal, 282);
+  drawLowerTwinZone(ctx, t, pal, 282, false);
   ctx.restore();
 }
 
 // =========================================================
-// STYLE 4: Pure-White Seconds Ring + Inline Seconds + Lower Twin
+// STYLE 4: Cool-Slate 4-Break Seconds Ring + Centered Hero Time + Lower Twin
 // =========================================================
 function drawStyle4ClassicSplit(ctx, t, pal, aod) {
   clearWatch(ctx);
@@ -1154,10 +1150,10 @@ function drawStyle4ClassicSplit(ctx, t, pal, aod) {
   ctx.textBaseline = 'middle';
   ctx.font = '600 22px Outfit, sans-serif';
   ctx.fillStyle = BASE.silver;
-  ctx.fillText(`${t.month}月${t.day}日  ·  ${t.wk}`, CX, 86);
+  ctx.fillText(`${t.month}月${t.day}日  ·  ${t.wk}`, CX, 78);
 
-  drawPrecisionTime(ctx, t, pal, { y: 186, size: 112, showInlineSec: true });
-  drawLowerTwinZone(ctx, t, pal, 280);
+  drawPrecisionTime(ctx, t, pal, { y: 178, size: 120, showInlineSec: false });
+  drawLowerTwinZone(ctx, t, pal, 282, true);
   ctx.restore();
 }
 

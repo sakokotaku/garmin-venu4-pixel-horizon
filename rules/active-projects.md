@@ -27,7 +27,7 @@
   - 升级 `scripts/generate_fonts.py` 为时间与秒数 BMFont 锁定等宽数字槽位（`time_118` 81px、`time_104` 71px、`sec_22` 15px）并精简更新 `fonts.xml`（5 套字体）；改写 `PixelHorizonSettings.mc`（3 合 1 菜单与 12 秒彗星拖尾色阶）、`PixelHorizonDelegate.mc`（匹配 3 套布局的长按天气/步数热区）与 `PixelHorizonView.mc`（`1 · 河石贴边` 使用 Venu 4 原生 `NotoSansSCMedium` + `drawRadialText` 弧形排版、`2 · 同心秒轨` 60 格彗星秒轨+读数窗、`3 · 极昼双轨` 62/38 中轴对称分割）。
   - 使用 Connect IQ SDK 9.3.1 以 `-w -l 2 -r` 编译通过 **33.3 KB** Release 真机包 `watchface/bin/PixelHorizon.prg`（**0 Error / 0 Warning**），并已推送至官方 Garmin Venu 4 (45mm) 模拟器运行。
   - 按用户找回「48 点阵环」的需求，将 `watchface/` 升级恢复为 **4 合 1**（`1 · 河石贴边` / `2 · 同心秒轨` / `3 · 48 点阵环` 外圈 `r=220` + 134px 等宽大时间 / `4 · 极昼双轨`），重新以 `-w -l 2 -r` 编译通过 **35.4 KB** Release 真机包 `watchface/bin/PixelHorizon.prg`；同时新建中文总览 `README.md` 标注真机 4 合 1 与全部 20 套开发原型目录，同步推送至 GitHub 私有仓库 `sakokotaku/garmin-venu4-pixel-horizon`。
-  - 2026-12-23 完成 **8 合 1 全家桶** 升级并合并推送至 `origin/main`：在保留经典「7 · 河石贴边」「8 · 极昼双轨」的同时，纳入本轮全新精修的「1 · 居中光环（上白像素日月巡天 + 下两侧收缩电量弧 + 自定义光环天气图）」「2 · 同心秒轨（提亮整圈均衡刻度）」「3 · 60点阵秒环」「4 · 全点阵LED」「5 · 纯白秒环」「6 · 纯白电量条」，以 `-w -l 2 -r` 零报错零警告编出 **46.9 KB** Release 包 `watchface/bin/PixelHorizon.prg`；新增 Windows USB MTP 一键导入脚本 `scripts/deploy_mtp.ps1`，并在 `README.md` 完整记录 8 合 1 视觉画廊与设计演进思考实录。
+  - 2026-12-23 完成 **Venu 4 实机腕上实拍复盘精修** 并推送至 `origin/main`：针对实机发现的“贴边亮白实线圆环显表小”与“双秒针打架”，将样式 5/6 降噪为 **3px 冷灰（`#4A5260`）+ 四向纯黑断口**（「冷灰秒环」「冷灰电量条」），取消样式 3/5 重复数字秒并将样式 5 升级为正中上提 `134px` 大时间，把样式 1 上半弧收细柔化为 `3px` 银灰（`#B4BECD`）并去掉 3/9 点棱角横杠，统一全部气象图标为利落 7×7 极简符号；重编 **46.4 KB** Release 包（`-w -l 2 -r` 0 Error / 0 Warning），将「外圈低明度退让消解物理黑边」写入 `rules/design-principles.md` 并在 `README.md` 顶部补充「一句话选款指南」。
 - **当前卡点 / 待用户验收**：
-  1. 本机当时未检测到已插入的 Garmin Venu 4 MTP 设备；待用户用数据线接上 Venu 4 后运行 `.\scripts\deploy_mtp.ps1`（或告知 AI 一键执行）即可直接通过 MTP 导入 `PixelHorizon.prg` 到手表 `GARMIN\APPS\`。
-- **下次第一步入口**：接上 Venu 4 数据线运行 `.\scripts\deploy_mtp.ps1` 完成真机装表，并在腕上逐套体验 8 合 1 效果。
+  1. 已推送至 GitHub `origin/main`，用户在 MacBook 上 `git pull` 后经 OpenMTP 覆盖拷贝 `watchface/bin/PixelHorizon.prg` 到 Venu 4 即可体验本轮真机实测精修版。
+- **下次第一步入口**：佩戴实测冷灰外环消黑边与单秒针焦点效果；如需进一步加入“蓝牙断连 12 点断口 / 步数达标空心环 / 夜间极简月亮 AOD”等电子暗语，随时可开启下一轮迭代。

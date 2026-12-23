@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-23 (Venu 4 真机佩戴复盘精修：外圈降噪消黑边、去双秒针打架、统一 7×7 极简气象与选款指南)
+- `watchface/source/PixelHorizon{Settings,View}.mc` & `watchface/bin/PixelHorizon.prg`：样式 5/6 降噪升级为 **`5 · 冷灰秒环`** / **`6 · 冷灰电量条`**（`3px` `#4A5260` + 12/3/6/9 四向纯黑断口消解物理厚黑边，样式 5 取消右下重复数字秒并升级为正中上提 `134px` 大时间，样式 6 移除右下重复电量文字）；样式 3（`60点阵秒环`）取消下方重复数字秒；样式 1（`居中光环`）上半弧收细柔化为 `3px` 银灰（`#B4BECD`）并去掉 3/9 点棱角横杠改留纯黑断口；全部天气点阵统一收拢为高对比 7×7 极简符号并修正 `drawMiniPixelSprite` 自适应列宽；重编 8 合 1 Release 包（46.4 KB）。
+- `preview/index.html` & `docs/screenshots/index-0{1,2,3,4}.png`：完整同步上述 4 项真机精修并重拍全部 4 张高清圆屏截图。
+- `rules/{design-principles,active-projects}.md` & `README.md`：沉淀第 5 条硬铁律「外圈低明度退让消解物理黑边 & 单一动态焦点」，在 README 增设「一句话选款指南」与真机实拍复盘思考，合并至 `main` 并推送 `origin/main`。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 46.4 KB 真机包，人工看图核验全部 4 张新截图无重叠、外环自然融黑边且 7×7 弯月利落清晰，`git push origin main` 推送成功。
+
 ## 2026-12-23 (升级为 8 合 1 全家桶保留全部经典与新款式、新增 MTP 一键装表脚本并推送 GitHub)
 - `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：保留全部经典与新演进款式，升级为 **8 合 1 全家桶**（`1 · 居中光环` / `2 · 同心秒轨` / `3 · 60点阵秒环` / `4 · 全点阵LED` / `5 · 纯白秒环` / `6 · 纯白电量条` / `7 · 河石贴边` / `8 · 极昼双轨`），补齐全部 8 套长按天气/步数热区与 AOD 布局，以 `-w -l 2 -r` 零报错零警告编出 **46.9 KB** Release 真机包。
 - `scripts/deploy_mtp.ps1`：新增 Windows USB MTP 自动发现与导入脚本（经 `Shell.Application` 直拷 `PixelHorizon.prg` 至手表 `Internal Storage\GARMIN\APPS\`）。
