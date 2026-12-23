@@ -19,15 +19,23 @@ class PixelHorizonView extends WatchUi.WatchFace {
     private var _fUi24    as Graphics.FontType = Graphics.FONT_SMALL;
     private var _fUi20    as Graphics.FontType = Graphics.FONT_XTINY;
 
+    private var _vArcTop as Graphics.VectorFont or Null = null;
+    private var _vArcBot as Graphics.VectorFont or Null = null;
+
     // 4-tier luminance hierarchy on pure AMOLED #000000
     private const COL_BG          = 0x000000;
     private const COL_WHITE       = 0xFFFFFF;
+    private const COL_BRIGHT_TXT  = 0xE9ECF2;
     private const COL_DAY_ARC     = 0xEEF2F8;
     private const COL_BAT_ARC     = 0x8F9BB0;
     private const COL_BAT_TRACK   = 0x353D4B;
     private const COL_SILVER      = 0xD8DEE9;
     private const COL_SEC         = 0xA6AEBC;
+    private const COL_ARC_BOT     = 0x9BA3B2;
     private const COL_MUTED       = 0x8C94A3;
+    private const COL_EDGE_ARC    = 0x282E3A;
+    private const COL_DIVIDER_H   = 0x2B303B;
+    private const COL_DIVIDER_V   = 0x22262F;
     private const COL_CARDINAL    = 0x626C7E;
     private const COL_TICK_MAJOR  = 0xAAB4C6;
     private const COL_TICK_MINOR  = 0x5E687A;
@@ -170,6 +178,17 @@ class PixelHorizonView extends WatchUi.WatchFace {
         _fUi28    = WatchUi.loadResource(Rez.Fonts.Ui28) as WatchUi.FontResource;
         _fUi24    = WatchUi.loadResource(Rez.Fonts.Ui24) as WatchUi.FontResource;
         _fUi20    = WatchUi.loadResource(Rez.Fonts.Ui20) as WatchUi.FontResource;
+
+        if (Graphics has :getVectorFont) {
+            _vArcTop = Graphics.getVectorFont({
+                :face => ["NotoSansSCMedium", "RobotoMedium"] as Array<String>,
+                :size => 36
+            });
+            _vArcBot = Graphics.getVectorFont({
+                :face => ["NotoSansSCMedium", "RobotoMedium"] as Array<String>,
+                :size => 25
+            });
+        }
     }
 
     function onEnterSleep() as Void {
@@ -196,7 +215,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
         var cx = w / 2;
         var cy = h / 2;
 
-        var style = PixelHorizonConfig.getStyle(); // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED, 4=纯白秒环
+        var style = PixelHorizonConfig.getStyle(); // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED, 4=纯白秒环, 5=纯白电量条, 6=河石贴边, 7=极昼双轨
         var colorMode = PixelHorizonConfig.getColorMode();
         var accent = PixelHorizonConfig.getAccentHex(colorMode);
 
@@ -261,7 +280,22 @@ class PixelHorizonView extends WatchUi.WatchFace {
             return;
         }
 
-        drawStyleWhiteRingSeconds(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
+        if (style == 4) {
+            drawStyleWhiteRingSeconds(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
+            return;
+        }
+
+        if (style == 5) {
+            drawStyleWhiteRingBar(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
+            return;
+        }
+
+        if (style == 6) {
+            drawStylePebbleArc(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherLabel, tempStr, steps, bat, accent);
+            return;
+        }
+
+        drawStyleDaylightSplit(dc, cx, cy, hour, min, sec, monthNum, dayNum, wkStr, weatherSprite, weatherLabel, tempStr, steps, bat, accent);
     }
 
     // Style 1 (Default): 居中光环 · 日月巡天 (Upper-sky East-to-West pixel sun/moon dome + optional top weather sprite)
@@ -745,6 +779,239 @@ class PixelHorizonView extends WatchUi.WatchFace {
         );
     }
 
+    // Style 6: 纯白电量条 (360° pure-white seconds ring + center horizontal battery bar + lower twin)
+    private function drawStyleWhiteRingBar(
+        dc as Dc,
+        cx as Number,
+        cy as Number,
+        hour as Number,
+        min as Number,
+        sec as Number,
+        monthNum as Number,
+        dayNum as Number,
+        wkStr as String,
+        weatherSprite as Array<String>,
+        weatherLabel as String,
+        tempStr as String,
+        steps as Number,
+        bat as Number,
+        accent as Number
+    ) as Void {
+        var ringR = 212;
+
+        // 1. Uninterrupted 360° pure-white outer circle + 1Hz orbiting accent seconds dot
+        dc.setPenWidth(5);
+        dc.setColor(COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(cx, cy, ringR);
+
+        var secDeg = 90.0 - (sec.toFloat() * 6.0);
+        drawRingDot(dc, cx, cy, ringR, secDeg, 11, COL_BG);
+        drawRingDot(dc, cx, cy, ringR, secDeg, 7, accent);
+
+        // 2. Top centered date & weekday
+        dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            cx,
+            82,
+            _fUi24,
+            monthNum.format("%d") + "月" + dayNum.format("%d") + "日 · " + wkStr,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+
+        // 3. Centered 116px tabular time
+        drawTabularTime(dc, cx, 174, _fTime116, hour, min, 5, 17, COL_WHITE, accent);
+
+        // 4. Center horizontal hardware battery bar (0-100%, <=20% accent alert)
+        var barY = 248;
+        var bx0 = 104;
+        var bx1 = 302;
+        var batClamped = bat;
+        if (batClamped < 0) { batClamped = 0; }
+        if (batClamped > 100) { batClamped = 100; }
+        var curX = bx0 + (((bx1 - bx0) * batClamped) / 100);
+        var isLowBat = (batClamped <= 20);
+
+        dc.setPenWidth(4);
+        dc.setColor(COL_BAT_TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(bx0, barY, bx1, barY);
+
+        if (curX > bx0) {
+            dc.setColor(isLowBat ? accent : COL_BAT_ARC, Graphics.COLOR_TRANSPARENT);
+            dc.drawLine(bx0, barY, curX, barY);
+        }
+        dc.setColor(isLowBat ? accent : COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(curX, barY, 4);
+
+        dc.setColor(isLowBat ? accent : COL_SILVER, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            bx1 + 12,
+            barY,
+            _fUi20,
+            batClamped.format("%d") + "%",
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+
+        // 5. Lower twin zone: left weather, right steps & battery
+        dc.setPenWidth(1);
+        dc.setColor(COL_BAT_TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(cx, 286, cx, 368);
+
+        drawMiniPixelSprite(dc, weatherSprite, 148, 288, 4, accent, 2);
+        dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            148,
+            346,
+            _fUi24,
+            weatherLabel + " " + tempStr,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+
+        dc.setColor(COL_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            248,
+            306,
+            _fUi24,
+            formatSteps(steps) + " 步",
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+        dc.setColor(isLowBat ? accent : COL_SILVER, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            248,
+            344,
+            _fUi24,
+            "电量 " + batClamped.format("%d") + "%",
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+    }
+
+    // Style 7: 河石贴边 (Preserved classic: native Venu 4 radial arcs + left/right edge brackets)
+    private function drawStylePebbleArc(
+        dc as Dc,
+        cx as Number,
+        cy as Number,
+        hour as Number,
+        min as Number,
+        sec as Number,
+        monthNum as Number,
+        dayNum as Number,
+        wkStr as String,
+        weatherLabel as String,
+        tempStr as String,
+        steps as Number,
+        bat as Number,
+        accent as Number
+    ) as Void {
+        var leftTop = monthNum.format("%d") + "月" + dayNum.format("%d") + "日 " + wkStr;
+        var rightTop = weatherLabel + " " + tempStr;
+        var botStr = "电量 " + bat.format("%d") + "% · " + formatSteps(steps) + " 步";
+
+        dc.setColor(COL_EDGE_ARC, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawArc(cx, cy, 223, Graphics.ARC_COUNTER_CLOCKWISE, 164, 196);
+        dc.drawArc(cx, cy, 223, Graphics.ARC_COUNTER_CLOCKWISE, 344, 16);
+
+        var vTop = _vArcTop;
+        if (vTop != null && (dc has :drawRadialText)) {
+            var lw = dc.getTextWidthInPixels(leftTop, vTop).toFloat();
+            var rw = dc.getTextWidthInPixels(rightTop, vTop).toFloat();
+            var arcR = 195.0;
+            var degPerPx = 180.0 / (Math.PI * arcR);
+            var gapDeg = 5.5;
+            var dotAngle = 90.0 - (((lw - rw) / 2.0) * degPerPx);
+            var leftEndAngle = dotAngle + gapDeg;
+            var rightStartAngle = dotAngle - gapDeg;
+
+            dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
+            dc.drawRadialText(
+                cx, cy, vTop, leftTop,
+                Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER,
+                leftEndAngle, 195, Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
+            );
+            drawRingDot(dc, cx, cy, 195, dotAngle, 4, COL_SILVER);
+            dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+            dc.drawRadialText(
+                cx, cy, vTop, rightTop,
+                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER,
+                rightStartAngle, 195, Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
+            );
+        } else {
+            dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(cx, 72, _fUi28, leftTop + " · " + rightTop, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+
+        drawTabularTime(dc, cx, cy - 4, _fTime134, hour, min, 6, 20, COL_WHITE, COL_WHITE);
+
+        var secY = cy + 92;
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx - 22, secY, 4);
+        dc.setColor(COL_SEC, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx + 8, secY, _fSec28, sec.format("%02d"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        var botColor = (bat <= 20) ? accent : COL_ARC_BOT;
+        var vBot = _vArcBot;
+        if (vBot != null && (dc has :drawRadialText)) {
+            dc.setColor(botColor, Graphics.COLOR_TRANSPARENT);
+            dc.drawRadialText(
+                cx, cy, vBot, botStr,
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
+                270, 208, Graphics.RADIAL_TEXT_DIRECTION_COUNTER_CLOCKWISE
+            );
+        } else {
+            dc.setColor(botColor, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(cx, 384, _fUi20, botStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+    }
+
+    // Style 8: 极昼双轨 (Preserved classic: 62/38 golden cross split sharing central axis cx=227)
+    private function drawStyleDaylightSplit(
+        dc as Dc,
+        cx as Number,
+        cy as Number,
+        hour as Number,
+        min as Number,
+        sec as Number,
+        monthNum as Number,
+        dayNum as Number,
+        wkStr as String,
+        weatherSprite as Array<String>,
+        weatherLabel as String,
+        tempStr as String,
+        steps as Number,
+        bat as Number,
+        accent as Number
+    ) as Void {
+        var dateTxt = wkStr + " · " + monthNum.format("%d") + "月" + dayNum.format("%d") + "日";
+        var dw = dc.getTextWidthInPixels(dateTxt, _fUi24);
+        var dsx = cx - ((16 + dw) / 2);
+
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(dsx + 4, 76, 4);
+        dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(dsx + 16, 76, _fUi24, dateTxt, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        drawTabularTime(dc, cx, 182, _fTime134, hour, min, 6, 20, COL_WHITE, COL_WHITE);
+
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx - 22, 256, 4);
+        dc.setColor(COL_SEC, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx + 8, 256, _fSec28, sec.format("%02d"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        dc.setPenWidth(1);
+        dc.setColor(COL_DIVIDER_H, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(40, 284, 414, 284);
+        dc.setColor(COL_DIVIDER_V, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(cx, 300, cx, 388);
+
+        drawMiniPixelSprite(dc, weatherSprite, 142, 306, 4, accent, 2);
+        dc.setColor(COL_BRIGHT_TXT, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(142, 362, _fUi24, weatherLabel + " " + tempStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        dc.setColor((bat <= 20) ? accent : COL_MUTED, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(312, 322, _fUi20, "电量 " + bat.format("%d") + "%", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(312, 362, _fUi24, formatSteps(steps) + " 步", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
     private function drawMatrixDigit(
         dc as Dc,
         digit as Number,
@@ -919,12 +1186,14 @@ class PixelHorizonView extends WatchUi.WatchFace {
             return;
         }
 
-        drawTabularTime(dc, ax, ay, _fTime116, hour, min, 4, 16, COL_AOD_TIME, COL_AOD_TIME);
+        var timeY = (style == 7) ? (ay - 18) : ay;
+        drawTabularTime(dc, ax, timeY, _fTime116, hour, min, 4, 16, COL_AOD_TIME, COL_AOD_TIME);
 
         if (style != 1) {
+            var subY = (style == 7) ? (ay + 58) : (ay + 88);
             var subTxt = wkStr + " · " + monthNum.format("%d") + "月" + dayNum.format("%d") + "日";
             dc.setColor(COL_AOD_SUB, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(ax, ay + 88, _fUi20, subTxt, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(ax, subY, _fUi20, subTxt, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 

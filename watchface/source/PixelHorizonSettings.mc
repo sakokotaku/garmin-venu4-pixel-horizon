@@ -3,10 +3,10 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 module PixelHorizonConfig {
-    const KEY_STYLE     = "ph_style";     // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED, 4=纯白秒环
+    const KEY_STYLE     = "ph_style";     // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED, 4=纯白秒环, 5=纯白电量条, 6=河石贴边, 7=极昼双轨
     const KEY_COLOR     = "ph_color";     // 0=国际橙红 (#FF5A26), 1=纯粹极简白 (#FFFFFF)
     const KEY_HALO_ICON = "ph_halo_icon"; // 0=隐藏(推荐), 1=显示 (仅作用于 1·居中光环 顶部像素天气图)
-    const STYLE_COUNT   = 5;
+    const STYLE_COUNT   = 8;
 
     function getStyle() as Number {
         var v = Storage.getValue(KEY_STYLE);
@@ -60,6 +60,12 @@ module PixelHorizonConfig {
             return "4 · 全点阵LED";
         } else if (style == 4) {
             return "5 · 纯白秒环";
+        } else if (style == 5) {
+            return "6 · 纯白电量条";
+        } else if (style == 6) {
+            return "7 · 河石贴边";
+        } else if (style == 7) {
+            return "8 · 极昼双轨";
         }
         return "1 · 居中光环";
     }

@@ -44,22 +44,23 @@
 - **真机安装包直链**：[`watchface/bin/PixelHorizon.prg`](watchface/bin/PixelHorizon.prg)（Garmin Venu 4 45mm Release 包，0 Error / 0 Warning）
 - **手表安装方法**：
   1. 用数据线将 Garmin Venu 4 连上电脑，下载或拷贝 [`watchface/bin/PixelHorizon.prg`](watchface/bin/PixelHorizon.prg)。
-  2. 粘贴到手表存储目录 `Internal Storage\GARMIN\APPS\` 下，安全弹出即可佩戴。
-  3. **手表端切换样式、配色与光环天气图**：长按表盘 → `自定义 (Customize)` → `设置 (Settings)`，可离线一键切换 **4 套表盘样式**、**2 套高对比配色**（国际橙红 `#FF5A26` / 纯粹极简白 `#FFFFFF`）以及样式 1 专属的 **光环天气图（隐藏/显示）**。
+  2. 粘贴到手表存储目录 `Internal Storage\GARMIN\APPS\` 下（Windows 本机也可直接运行 `.\scripts\deploy_mtp.ps1` 自动通过 USB MTP 导入），安全弹出即可佩戴。
+  3. **手表端切换样式、配色与光环天气图**：长按表盘 → `自定义 (Customize)` → `设置 (Settings)`，可离线一键切换 **全部 8 套表盘样式**、**2 套高对比配色**（国际橙红 `#FF5A26` / 纯粹极简白 `#FFFFFF`）以及样式 1 专属的 **光环天气图（隐藏/显示）**。
 - **离线交互预览**：拉取或下载本仓库后，直接用浏览器双击 [`preview/`](preview/) 下的任意 `.html` 即可调节时间、天气、35mm 实感尺寸与息屏模式（无需本地服务器）。
 
 ---
 
-## 三、当前真机包内置 4 合 1 实览（`PixelHorizon.prg`）
+## 三、当前真机包内置 8 合 1 全家桶实览（`PixelHorizon.prg`）
 
-> 当前 `.prg` 已升级为精简 **4 合 1**（**1 · 居中光环** 升级为上半圈东升西落「像素日月巡天」并支持手表端自定义开关顶部天气图标；**2 · 同心秒轨** 提亮整圈灰白刻度稳住视觉重心；**3 · 60 点阵秒环** 由原 1-2 改为直观 60 秒点阵环；**4 · 全点阵 LED** 完整移植 3-2）：
+> **不做粗暴覆盖，而是把每一套用心打磨出来的样式全部留给所有人用。**  
+> 当前单文件真机包 [`watchface/bin/PixelHorizon.prg`](watchface/bin/PixelHorizon.prg)（仅 **46.9 KB**，0 Error / 0 Warning）已扩展为 **8 合 1 全家桶**——保留了备受好评的经典「河石贴边」「极昼双轨」，并完整融合本轮进化出的「上白下灰像素日月巡天 + 两侧对称电量弧」「提亮均衡同心秒轨」「60 点阵秒环」「5×7 全点阵 LED」与「360° 纯白大圆环秒针」系列，手表端无需手机即可离线一键切换：
 
 <table>
   <tr>
     <td align="center" width="25%">
       <img src="docs/screenshots/index-01.png" width="175" alt="1 居中光环" /><br />
       <strong>1 · 居中光环（默认）</strong><br />
-      <sub>上像素日月巡天 · 下电量弧</sub>
+      <sub>上白像素日月巡天 · 下对称收缩电量弧</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/screenshots/pixel-soul-03.png" width="175" alt="2 同心秒轨" /><br />
@@ -77,14 +78,58 @@
       <sub>5×7 硬件点阵时间 · 60 秒 LED 脉冲环</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/index-04.png" width="175" alt="5 纯白秒环" /><br />
+      <strong>5 · 纯白秒环</strong><br />
+      <sub>360° 纯白大圆环 · 橙红圆点秒针</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/index-03.png" width="175" alt="6 纯白电量条" /><br />
+      <strong>6 · 纯白电量条</strong><br />
+      <sub>360° 纯白圆点秒环 · 中轴冷静电量条</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/pixel-soul-01.png" width="175" alt="7 河石贴边" /><br />
+      <strong>7 · 河石贴边（经典保留）</strong><br />
+      <sub>原生矢量弧字贴边 · 134px 大时间</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/pixel-soul-04.png" width="175" alt="8 极昼双轨" /><br />
+      <strong>8 · 极昼双轨（经典保留）</strong><br />
+      <sub>62/38 黄金十字分割 · 左天气右步数</sub>
+    </td>
+  </tr>
 </table>
 
 | 手表菜单编号 | 样式名称 | 真机长按热区 & 实现细节 | 源码方法 |
 | :--- | :--- | :--- | :--- |
-| **1（默认）** | **居中光环** | 上半圈东升西落天幕弧（`r=208`，白天 7×7 像素太阳、入夜 7×7 像素弯月从左升顶再落右）+ 下半圈 `0%–100%` 手表电量弧（平时低调冷银灰、正底 50% 刻度、电量 `≤20%` 变橙红预警）+ 居中数字秒 + 手表设置支持自定义「光环天气图：隐藏（推荐）/ 显示」；长按顶部跳天气、底部跳步数。 | `drawStyleCenteredHalo` |
+| **1（默认）** | **居中光环** | 上白下灰对称双色环（`r=208`）：上半整条贯通亮白弧承载 7×7 像素太阳（昼）/ 像素弯月（夜）东升西落；下半冷灰电量弧从左右两端向 6 点正底居中收缩（`≤20%` 居中亮橙红预警）+ 居中数字秒 + 设置菜单支持开关「光环天气图」；长按顶部跳天气、底部跳步数。 | `drawStyleCenteredHalo` |
 | **2** | **同心秒轨** | 外圈 `r=224` 60 格刻度（提亮全圈基础灰刻度 `#5E687A` 与 5 秒主刻度 `#AAB4C6` 稳住整圆重心）+ 12 秒平滑彗星拖尾 + 顶部两行放大气象日期 + `116px` 等宽时间与圆角秒数窗；长按顶部跳天气、底部跳步数。 | `drawStyleConcentricTrack` |
 | **3** | **60 点阵秒环** | 由原 1-2 升级：外圈 `r=218` 60 颗均匀清晰灰点秒环（每 5 秒锚点提亮 + 橙红当前秒点配 8 秒短渐变拖尾）+ 顶部左图右字气象日期 + `134px` 等宽时间 + 保留时间下方居中数字秒；长按顶部跳天气、底部跳步数。 | `drawStyleDotRing60` |
 | **4** | **全点阵 LED** | 完整移植 3-2：外圈 `r=218` 60 颗 LED 走秒点阵环 + 顶部像素气象 + 中央自研 5×7 圆点 LED 矩阵 `HH:MM`（含独立低功耗点阵 AOD）+ 底部日期与步数电量；长按顶部跳天气、底部跳步数。 | `drawStyleGiantMatrix` |
+| **5** | **纯白秒环** | 360° 无断点纯白大圆环（`r=212`）+ 带纯黑隔离圈的橙红圆点秒针（网页 60fps 丝滑，真机 1Hz 稳步推进）+ `116px` 时间配右下数字秒 + 下双栏；长按左下跳天气、右下跳步数。 | `drawStyleWhiteRingSeconds` |
+| **6** | **纯白电量条** | 同款 360° 纯白大圆环圆点秒针 + 中轴冷静 0%–100% 硬件电量横条（避免双秒针重复，`≤20%` 变橙红）+ 下双栏；长按左下跳天气、右下跳步数。 | `drawStyleWhiteRingBar` |
+| **7** | **河石贴边** | 经典保留：Venu 4 原生 `36px`/`25px` 矢量弧字顺圆边排布 + 左右 `r=223` 微弧 + `134px` 大时间与居中秒点；长按顶弧跳天气、底弧跳步数。 | `drawStylePebbleArc` |
+| **8** | **极昼双轨** | 经典保留：`62/38` 黄金十字细线分区，单中轴对齐时间与双槽；长按左下跳天气、右下跳步数。 | `drawStyleDaylightSplit` |
+
+### 设计演进与思考实录（为什么这样改？）
+
+这一轮从 4 合 1 扩展到 **8 合 1 全家桶**，每一处细节改动背后都源于真实佩戴审视与减法推演，记录于此供同行参考：
+
+1. **为什么把「居中光环」改成「上白像素日月巡天 + 下两侧收缩电量弧」？**
+   - **去掉不需要的数据**：原版外圈一颗抽象橙点加底部 `日落 17:24 · 剩 7h49m` 文字既不够直觉，日常也很少真去算日落倒计时。
+   - **让符号自己说话**：白天用 7×7 像素小太阳、入夜换 7×7 像素弯月，沿着**整条贯通亮白上半弧**从左（东）升至正顶再落到右（西）——不靠文字解释、也不做拟物贴图，一眼就懂昼夜节律；同时提供手表端「光环天气图：隐藏（推荐）/ 显示」开关，把选择权留给佩戴者。
+   - **杜绝“没有功能的装饰线”与单侧偏心**：下半圆不做死灰线，而是承担冷静的硬件电量弧；且不做“从左往右”单向进度条（低电时只剩左侧一段显得重心歪了），而是改为**从左右两端同步向 6 点正底居中收缩**（`270° ± 电量%×86°`），无论 84% 还是 18% 低电橙红预警，整块表盘的左右重心永远纹丝不动。
+2. **为什么提亮「同心秒轨」整圈灰色底刻度？**
+   - 原版其余 ~47 格灰色刻度色值（`#22262F`）在纯黑 AMOLED 屏上几乎隐身，导致橙色 12 秒彗星拖尾所在的那一侧视觉重量过沉、整表发偏。把基础刻度提亮至 `#5E687A`、5 秒主刻度提亮至 `#AAB4C6` 并让拖尾自然衔接底色后，整圆环立刻稳住视觉重心。
+3. **为什么把原 1-2 从 48 颗昼夜点阵改成「60 点阵秒环」？**
+   - 绕表盘一圈的均匀圆点天然符合人眼对「60 秒」的直觉预期，用它展示 24h 日升日落反而费解。升级为 60 颗均匀清晰灰点底圈 + 每 5 秒锚点 + 橙红领头点带 8 秒渐变拖尾，并保留时间下方居中数字秒，既直观动感又能精准读秒。
+4. **为什么新增「360° 纯白大圆环 + 橙红圆点秒针」（样式 5 & 6）？**
+   - 整圈均质亮白大圆环自带极强的包豪斯辨识度与 100% 重心稳定，一颗带纯黑隔离圈的橙红圆点绕圈走秒极度克制。其中样式 6 把原本中轴的 60 秒横条顺势改成硬件电量条，避免与外环重复走秒。
+   - **如实记录真机硬件边界**：网页预览可 60fps 丝滑连续滚动；佳明 Venu 4 对第三方表盘亮屏限制最高 **1Hz（每秒刷新 1 次）**，因此真机上为每秒稳步推进 6°（60 格一圈）。
+5. **为什么坚持做「8 合 1 全家桶」而不是用新款覆写旧款？**
+   - 每一种构图都有独特的佩戴心境：天文诗意、精密刻度、脉冲点阵、复古硬件 LED、极简大白环、原生曲面弧字、秩序十字双槽。既然整合成单个 `.prg` 也只有 46.9 KB、零额外字体内存开销，就全部留下来，让每个下载这个开源表盘的人都能在自己手腕上自由挑选。
 
 ---
 
@@ -97,7 +142,7 @@
     <td align="center" width="50%">
       <img src="docs/screenshots/index-01.png" width="210" alt="款式 1 居中光环" /><br />
       <strong>款式 1 · 居中光环 × 像素日月巡天</strong><br />
-      <sub>上半圈像素日月巡天 + 下半圈电量弧（≤20% 橙红预警）· <strong>✅ 已进真机（样式 1 · 默认）</strong></sub>
+      <sub>上白像素日月巡天 + 下两侧对称收缩电量弧（≤20% 橙红预警）· <strong>✅ 已进真机（样式 1 · 默认）</strong></sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshots/index-02.png" width="210" alt="款式 2 60点阵秒环" /><br />
@@ -107,14 +152,14 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/index-03.png" width="210" alt="款式 3 60秒光条" /><br />
-      <strong>款式 3 · 闭合光环 × 60 秒光条</strong><br />
-      <sub>闭合昼夜环 + 时间下方 60 秒进度光条 · 状态：原型归档</sub>
+      <img src="docs/screenshots/index-03.png" width="210" alt="款式 3 纯白电量条" /><br />
+      <strong>款式 3 · 纯白秒环 × 电量横条</strong><br />
+      <sub>360° 纯白大圆环圆点秒针 + 中轴冷静电量条 · <strong>✅ 已进真机（样式 6）</strong></sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/index-04.png" width="210" alt="款式 4 数字秒下双栏" /><br />
-      <strong>款式 4 · 闭合光环 × 数字秒下双栏</strong><br />
-      <sub>闭合昼夜环 + 时间右侧数字秒 + 下双栏 · 状态：原型归档</sub>
+      <img src="docs/screenshots/index-04.png" width="210" alt="款式 4 纯白秒环" /><br />
+      <strong>款式 4 · 纯白秒环 × 数字秒下双栏</strong><br />
+      <sub>360° 纯白大圆环圆点秒针 + 右下数字秒 + 下双栏 · <strong>✅ 已进真机（样式 5）</strong></sub>
     </td>
   </tr>
 </table>
@@ -126,7 +171,7 @@
     <td align="center" width="50%">
       <img src="docs/screenshots/pixel-soul-01.png" width="210" alt="01 河石贴边" /><br />
       <strong>01 · 河石贴边</strong><br />
-      <sub>上下圆弧贴边 + 居中大时间与秒点 · 状态：原型归档</sub>
+      <sub>上下圆弧贴边 + 居中大时间与秒点 · <strong>✅ 已进真机（样式 7）</strong></sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshots/pixel-soul-02.png" width="210" alt="02 胶囊切片" /><br />
@@ -143,7 +188,7 @@
     <td align="center" width="50%">
       <img src="docs/screenshots/pixel-soul-04.png" width="210" alt="04 极昼双轨" /><br />
       <strong>04 · 极昼双轨</strong><br />
-      <sub>62/38 黄金十字分区 · 状态：原型归档</sub>
+      <sub>62/38 黄金十字分区 · <strong>✅ 已进真机（样式 8）</strong></sub>
     </td>
   </tr>
 </table>
@@ -252,4 +297,4 @@
 - [`rules/design-principles.md`](rules/design-principles.md)：表盘审美与排版硬铁律
 - [`rules/active-projects.md`](rules/active-projects.md)：在途专项进度与交接状态
 - [`CHANGELOG.md`](CHANGELOG.md)：版本变更流水账
-- [`scripts/generate_fonts.py`](scripts/generate_fonts.py)、[`scripts/build.ps1`](scripts/build.ps1) & [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py)：等宽 BMFont 切图、一键编译与自动截图脚本
+- [`scripts/generate_fonts.py`](scripts/generate_fonts.py)、[`scripts/build.ps1`](scripts/build.ps1)、[`scripts/deploy_mtp.ps1`](scripts/deploy_mtp.ps1) & [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py)：等宽 BMFont 切图、一键编译、USB MTP 一键装表与自动截图脚本

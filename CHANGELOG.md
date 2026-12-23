@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-23 (升级为 8 合 1 全家桶保留全部经典与新款式、新增 MTP 一键装表脚本并推送 GitHub)
+- `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：保留全部经典与新演进款式，升级为 **8 合 1 全家桶**（`1 · 居中光环` / `2 · 同心秒轨` / `3 · 60点阵秒环` / `4 · 全点阵LED` / `5 · 纯白秒环` / `6 · 纯白电量条` / `7 · 河石贴边` / `8 · 极昼双轨`），补齐全部 8 套长按天气/步数热区与 AOD 布局，以 `-w -l 2 -r` 零报错零警告编出 **46.9 KB** Release 真机包。
+- `scripts/deploy_mtp.ps1`：新增 Windows USB MTP 自动发现与导入脚本（经 `Shell.Application` 直拷 `PixelHorizon.prg` 至手表 `Internal Storage\GARMIN\APPS\`）。
+- `README.md`、`rules/{design-principles,active-projects}.md`：更新首页为 8 合 1 全家桶 4×2 视觉画廊，新增「设计演进与思考实录（为什么这样改）」独立板块完整记录每一项改动的设计逻辑，合并分支至 `main` 并推送 `origin/main`。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 46.9 KB 真机包，`deploy_mtp.ps1` 通过 PowerShell AST 语法校验，`git push origin main` 推送成功（当时未检测到已连接的 Venu 4 MTP 设备，待插线后可直接运行脚本导入）。
+
 ## 2026-12-23 (款式 3/4 升级为「整圈纯白大圆环 + 橙红圆点秒针」，真机扩充为 5 合 1)
 - `preview/index.html` & `docs/screenshots/{index-03,index-04}.png`：将款式 3 与款式 4 外圈升级为 360° 完整纯白大圆环（`#EEF2F8`）+ 60fps 平滑滚动橙红圆点秒针（带纯黑隔离圈），款式 3 中轴横条同步转为冷静电量进度条避免重复走秒，下双栏移除日落冗余行并刷新两张高清圆屏截图。
 - `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：将真机表盘从 4 合 1 扩充为 **5 合 1**，新增第 5 款 **`5 · 纯白秒环`**（`drawStyleWhiteRingSeconds`，完整 360° 亮白大圆环 + 1Hz 硬件秒点 + 光学居中时间与右下数字秒 + 左天气/右步数电量下双栏），补齐样式 5 左下天气/右下步数长按热区，重新编译 Release 包（44.4 KB）。
