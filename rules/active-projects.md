@@ -27,6 +27,7 @@
   - 升级 `scripts/generate_fonts.py` 为时间与秒数 BMFont 锁定等宽数字槽位（`time_118` 81px、`time_104` 71px、`sec_22` 15px）并精简更新 `fonts.xml`（5 套字体）；改写 `PixelHorizonSettings.mc`（3 合 1 菜单与 12 秒彗星拖尾色阶）、`PixelHorizonDelegate.mc`（匹配 3 套布局的长按天气/步数热区）与 `PixelHorizonView.mc`（`1 · 河石贴边` 使用 Venu 4 原生 `NotoSansSCMedium` + `drawRadialText` 弧形排版、`2 · 同心秒轨` 60 格彗星秒轨+读数窗、`3 · 极昼双轨` 62/38 中轴对称分割）。
   - 使用 Connect IQ SDK 9.3.1 以 `-w -l 2 -r` 编译通过 **33.3 KB** Release 真机包 `watchface/bin/PixelHorizon.prg`（**0 Error / 0 Warning**），并已推送至官方 Garmin Venu 4 (45mm) 模拟器运行。
   - 按用户找回「48 点阵环」的需求，将 `watchface/` 升级恢复为 **4 合 1**（`1 · 河石贴边` / `2 · 同心秒轨` / `3 · 48 点阵环` 外圈 `r=220` + 134px 等宽大时间 / `4 · 极昼双轨`），重新以 `-w -l 2 -r` 编译通过 **35.4 KB** Release 真机包 `watchface/bin/PixelHorizon.prg`；同时新建中文总览 `README.md` 标注真机 4 合 1 与全部 20 套开发原型目录，同步推送至 GitHub 私有仓库 `sakokotaku/garmin-venu4-pixel-horizon`。
+  - 2026-12-23 完成 **8 合 1 全家桶** 升级并合并推送至 `origin/main`：在保留经典「7 · 河石贴边」「8 · 极昼双轨」的同时，纳入本轮全新精修的「1 · 居中光环（上白像素日月巡天 + 下两侧收缩电量弧 + 自定义光环天气图）」「2 · 同心秒轨（提亮整圈均衡刻度）」「3 · 60点阵秒环」「4 · 全点阵LED」「5 · 纯白秒环」「6 · 纯白电量条」，以 `-w -l 2 -r` 零报错零警告编出 **46.9 KB** Release 包 `watchface/bin/PixelHorizon.prg`；新增 Windows USB MTP 一键导入脚本 `scripts/deploy_mtp.ps1`，并在 `README.md` 完整记录 8 合 1 视觉画廊与设计演进思考实录。
 - **当前卡点 / 待用户验收**：
-  1. 用户可在另一台电脑打开 GitHub 仓库查看 `README.md` 全量标注与目录，直接下载 `watchface/bin/PixelHorizon.prg` 拷入 Venu 4 真机 `Internal Storage\GARMIN\APPS\` 佩戴实测，或拉取仓库后双击 `preview/*.html` 浏览全部 20 套原型。
-- **下次第一步入口**：如在另一台电脑或真机上发现细节需微调，直接修改 `PixelHorizonView.mc` 后重编 `PixelHorizon.prg` 并推送即可；确认满意后即可收口结案并归档 `rules/active-projects.md`。
+  1. 本机当时未检测到已插入的 Garmin Venu 4 MTP 设备；待用户用数据线接上 Venu 4 后运行 `.\scripts\deploy_mtp.ps1`（或告知 AI 一键执行）即可直接通过 MTP 导入 `PixelHorizon.prg` 到手表 `GARMIN\APPS\`。
+- **下次第一步入口**：接上 Venu 4 数据线运行 `.\scripts\deploy_mtp.ps1` 完成真机装表，并在腕上逐套体验 8 合 1 效果。

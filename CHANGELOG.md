@@ -1,5 +1,41 @@
 # CHANGELOG
 
+## 2026-12-23 (升级为 8 合 1 全家桶保留全部经典与新款式、新增 MTP 一键装表脚本并推送 GitHub)
+- `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：保留全部经典与新演进款式，升级为 **8 合 1 全家桶**（`1 · 居中光环` / `2 · 同心秒轨` / `3 · 60点阵秒环` / `4 · 全点阵LED` / `5 · 纯白秒环` / `6 · 纯白电量条` / `7 · 河石贴边` / `8 · 极昼双轨`），补齐全部 8 套长按天气/步数热区与 AOD 布局，以 `-w -l 2 -r` 零报错零警告编出 **46.9 KB** Release 真机包。
+- `scripts/deploy_mtp.ps1`：新增 Windows USB MTP 自动发现与导入脚本（经 `Shell.Application` 直拷 `PixelHorizon.prg` 至手表 `Internal Storage\GARMIN\APPS\`）。
+- `README.md`、`rules/{design-principles,active-projects}.md`：更新首页为 8 合 1 全家桶 4×2 视觉画廊，新增「设计演进与思考实录（为什么这样改）」独立板块完整记录每一项改动的设计逻辑，合并分支至 `main` 并推送 `origin/main`。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 46.9 KB 真机包，`deploy_mtp.ps1` 通过 PowerShell AST 语法校验，`git push origin main` 推送成功（当时未检测到已连接的 Venu 4 MTP 设备，待插线后可直接运行脚本导入）。
+
+## 2026-12-23 (款式 3/4 升级为「整圈纯白大圆环 + 橙红圆点秒针」，真机扩充为 5 合 1)
+- `preview/index.html` & `docs/screenshots/{index-03,index-04}.png`：将款式 3 与款式 4 外圈升级为 360° 完整纯白大圆环（`#EEF2F8`）+ 60fps 平滑滚动橙红圆点秒针（带纯黑隔离圈），款式 3 中轴横条同步转为冷静电量进度条避免重复走秒，下双栏移除日落冗余行并刷新两张高清圆屏截图。
+- `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：将真机表盘从 4 合 1 扩充为 **5 合 1**，新增第 5 款 **`5 · 纯白秒环`**（`drawStyleWhiteRingSeconds`，完整 360° 亮白大圆环 + 1Hz 硬件秒点 + 光学居中时间与右下数字秒 + 左天气/右步数电量下双栏），补齐样式 5 左下天气/右下步数长按热区，重新编译 Release 包（44.4 KB）。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 44.4 KB 真机包，人工看图核验 `index-03.png` 与 `index-04.png` 外环饱满清晰、下双栏对齐无重叠，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
+## 2026-12-23 (居中光环下半电量弧改为两侧对称向 6 点居中收缩)
+- `watchface/source/PixelHorizonView.mc`、`watchface/bin/PixelHorizon.prg`、`preview/index.html` & `docs/screenshots/index-01.png`：将样式 1（`drawStyleCenteredHalo`）下半电量弧从单向（左→右）改为以 6 点（`270°`）为中心向左右对称展开/收缩（`270° ± bat%×86°`），确保 1%～100% 任意电量下整表左右重心恒稳不偏斜，低电 `≤20%` 时正底居中亮起橙红预警弧；重编 Release 包（43.5 KB）并刷新 `index-01.png`。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.5 KB 真机包，人工看图核验 84% 正常电量与 18% 低电预警两种状态均严格左右对称，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
+## 2026-12-23 (居中光环上半弧统一为整条亮白双色环，增强对称与辨识度)
+- `watchface/source/PixelHorizonView.mc`、`watchface/bin/PixelHorizon.prg`、`preview/index.html` & `docs/screenshots/index-01.png`：将样式 1（`drawStyleCenteredHalo`）上半天幕弧从按进度截断改为整条贯通亮白弧（`#EEF2F8` + 圆形端点），像素太阳/弯月在其上顺滑东升西落，下半弧保持冷灰电量弧（`≤20%` 橙红预警），形成强烈“上白下灰”对称双色环视觉；重编 Release 包（43.4 KB）并刷新 `index-01.png`。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.4 KB 真机包，人工看图核验白天太阳与夜间弯月+低电预警状态均对称清晰，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
+## 2026-12-23 (居中光环下半弧升级为 0%–100% 手表电量弧，消除装饰废线)
+- `watchface/source/PixelHorizonView.mc` & `watchface/bin/PixelHorizon.prg`：将样式 1（`drawStyleCenteredHalo`）下半圆从纯闭合装饰线升级为 `0%–100%` 手表电量弧（左 184°=0% → 正底 270°=50% → 右 356°=100%，平时低调冷银灰 `#8F9BB0`、电量 `≤20%` 自动加粗并高亮为点缀橙红预警），与上半圈东升西落像素日月弧以左右地平线刻度干净分隔；重编 Release 包（43.5 KB）。
+- `preview/index.html`、`docs/screenshots/index-01.png`、`README.md`、`rules/active-projects.md`：同步下半圈电量弧渲染逻辑，刷新 `index-01.png` 与文档说明。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.5 KB 真机包，人工看图核验正常电量（84%）与低电预警（18%）两种状态均清晰无重叠，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
+## 2026-12-23 (居中光环升级为「上半圈东升西落 · 像素日月巡天」并新增光环天气图自定义开关)
+- `watchface/source/PixelHorizonSettings.mc`：手表端原生 `Menu2` 设置菜单新增第 3 项 `光环天气图`（`ph_halo_icon`，默认 `隐藏（推荐）` / 可切换 `显示`）。
+- `watchface/source/PixelHorizonView.mc` & `watchface/bin/PixelHorizon.prg`：将样式 1（`drawStyleCenteredHalo`）重构为上半圈东升西落天幕弧（`r=208`，白天 7×7 像素太阳、入夜 7×7 像素弯月从 9 点升至 12 点再落至 3 点，下半圈暗灰闭合），删掉日出/日落倒计时文字并改配居中数字秒，支持按设置开关顶部像素天气图，同时清理未使用的日落格式化辅助函数；重编 Release 包（43.3 KB）。
+- `preview/index.html`、`docs/screenshots/index-01.png`、`README.md`、`rules/active-projects.md`：同步上半圈像素日月巡天渲染并在控制栏增加「光环天气图」实时切换按钮，重拍并刷新 [index-01.png] 展板与说明。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.3 KB 真机包，人工看图核验白天太阳、夜间弯月与正午开启天气图 3 种状态均清晰无遮挡，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
+## 2026-12-23 (新 4 合 1 改版：接入 1-1 居中光环与 3-2 全点阵 LED、1-2 改 60 点阵秒环、提亮同心秒轨底圈)
+- `scripts/generate_fonts.py` & `watchface/resources/fonts/{ui_28,ui_24,ui_20}.{fnt,png}`：补齐日出/日落倒计时所需字形 `出落距剩已入明hm` 并重切全部位图字体。
+- `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：撤下「河石贴边」「极昼双轨」，重构为新 4 合 1（`1 · 居中光环` 默认 / `2 · 同心秒轨` 提亮整圈灰白刻度 `#5E687A`/`#AAB4C6` 与拖尾色阶消除视觉偏心 / `3 · 60点阵秒环` 将原 1-2 外圈改为 60 颗均匀灰点秒环+8 秒渐变拖尾并保留居中数字秒 / `4 · 全点阵LED` 移植 5×7 LED 矩阵时间、60 秒点阵环与低功耗点阵 AOD），统一 4 款长按顶天气/底步数热区，重新编译 Release 包（42.6 KB）。
+- `preview/{index,pixel-soul,bold}.html`、`docs/screenshots/{index-02,pixel-soul-03,bold-02}.png`、`README.md`、`rules/{design-principles,active-projects}.md`：同步更新预览渲染逻辑、重拍 3 张改动样式高清圆屏截图并刷新 README 真机 4 合 1 展板与规则索引。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 42.6 KB 真机包，`capture_screenshots.py` 导出并经人工看图核验改动样式截图无重叠与偏心问题，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
 ## 2026-12-17 (调整 README 顶部致同行寄语措辞为温和协作风格)
 - `README.md`：将顶部面向设计师的寄语替换为温和版（保留方法论开放共享与成品非商用边界），并推送至 `origin/main`。
 - 验证：`git status -sb` 确认仅改动 `README.md` 与 `CHANGELOG.md` 且远端推送成功。

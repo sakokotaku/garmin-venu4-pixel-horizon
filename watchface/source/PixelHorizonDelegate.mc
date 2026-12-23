@@ -8,7 +8,7 @@ class PixelHorizonDelegate extends WatchUi.WatchFaceDelegate {
         WatchFaceDelegate.initialize();
     }
 
-    // Layout-aware long-press: jumps to native Weather or Steps on all 4 styles
+    // Layout-aware long-press across all 8 styles
     function onPress(clickEvent as WatchUi.ClickEvent) as Boolean {
         if (!(Toybox has :Complications)) {
             return false;
@@ -19,26 +19,28 @@ class PixelHorizonDelegate extends WatchUi.WatchFaceDelegate {
         var style = PixelHorizonConfig.getStyle();
 
         try {
-            if (style == 0 || style == 1 || style == 2) {
-                // Style 0 (河石贴边), Style 1 (同心秒轨), Style 2 (48点阵环): Top = Weather, Bottom = Steps
-                if (y <= 155 && (Complications has :COMPLICATION_TYPE_CURRENT_TEMPERATURE)) {
-                    Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE));
-                    return true;
+            if (style == 4 || style == 5 || style == 7) {
+                // Style 5 (纯白秒环), Style 6 (纯白电量条), Style 8 (极昼双轨): Lower-left = Weather, Lower-right = Steps
+                if (y >= 274) {
+                    if (x < 227 && (Complications has :COMPLICATION_TYPE_CURRENT_TEMPERATURE)) {
+                        Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE));
+                        return true;
+                    }
+                    if (x >= 227 && (Complications has :COMPLICATION_TYPE_STEPS)) {
+                        Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_STEPS));
+                        return true;
+                    }
                 }
-                if (y >= 300 && (Complications has :COMPLICATION_TYPE_STEPS)) {
-                    Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_STEPS));
-                    return true;
-                }
-            } else if (y >= 274) {
-                // Style 3 (极昼双轨): Lower-left = Weather, Lower-right = Steps
-                if (x < 227 && (Complications has :COMPLICATION_TYPE_CURRENT_TEMPERATURE)) {
-                    Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE));
-                    return true;
-                }
-                if (x >= 227 && (Complications has :COMPLICATION_TYPE_STEPS)) {
-                    Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_STEPS));
-                    return true;
-                }
+                return false;
+            }
+
+            if (y <= 155 && (Complications has :COMPLICATION_TYPE_CURRENT_TEMPERATURE)) {
+                Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE));
+                return true;
+            }
+            if (y >= 300 && (Complications has :COMPLICATION_TYPE_STEPS)) {
+                Complications.exitTo(new Complications.Id(Complications.COMPLICATION_TYPE_STEPS));
+                return true;
             }
         } catch (ex) {
             return false;

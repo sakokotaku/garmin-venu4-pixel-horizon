@@ -412,6 +412,14 @@
     </div>
 
     <div class="control-group">
+      <span class="control-label">光环天气图</span>
+      <div class="seg-group" id="haloIconGroup">
+        <button class="seg-btn active" data-halo-icon="0">隐藏(推荐)</button>
+        <button class="seg-btn" data-halo-icon="1">显示</button>
+      </div>
+    </div>
+
+    <div class="control-group">
       <button class="toggle-drawer-btn" id="toggleSimBtn">模拟时间 / 数据</button>
     </div>
 
@@ -517,56 +525,77 @@ const PIXEL_WEATHER_9X7 = {
   ]
 };
 
+// 7x7 Orbiting Sky-Dome Pixel Sun & Crescent Moon for Style 1
+const MINI_SUN_7X7 = [
+  '0002000',
+  '0100010',
+  '0022200',
+  '2022202',
+  '0022200',
+  '0100010',
+  '0002000'
+];
+
+const MINI_MOON_7X7 = [
+  '0011100',
+  '0110002',
+  '1100000',
+  '1100000',
+  '1100010',
+  '0110000',
+  '0011100'
+];
+
 const FACES = [
   {
     id: 'centered-halo',
-    code: '款式 1 · 已救回',
-    tag: '全居中垂直对称 · 闭合光环 + 四向微刻',
-    title: '居中光环 × 像素气象（你截图的精修版）',
-    desc: '完整保留你截图里的中轴垂直对称秩序：顶居中微型无底框像素天气 → 天气日期 → 正中零粘连大时间 → 日落倒计时 → 步数电量，下半夜环已提亮闭合。',
-    chips: ['全居中对称排版', '四向极细刻度锚点', '修好冒号不粘连', '微型无底框像素'],
+    code: '款式 1 · 已升级',
+    tag: '上半圈像素日月巡天 · 下半圈手表电量弧',
+    title: '居中光环 × 像素日月巡天',
+    desc: '上白下灰对称双色环：上半整条亮白弧由白天像素太阳/夜晚像素弯月东升西落；下半冷灰电量弧从左右两端对称向 6 点正底收缩（任何电量都不偏心，≤20% 亮橙预警）；顶部天气图支持手表端自定义开关。',
+    chips: ['上白下灰双色环', '像素日月东升西落', '电量两侧对称收缩', '顶部天气图可自定义'],
     details: [
-      { k: '完整还原与精修', v: '保留你截图里最耐看的中轴垂直排版、四向微刻度与日落倒计时；同时把像素天气缩小去掉暗点底框，彻底修掉宽数字冒号粘连，并提亮下半夜环使其闭合。' },
-      { k: '构图特点', v: '纯粹的垂直中轴视觉流，和下方两款“下双栏”完全不同，静谧感最强。' }
+      { k: '恒稳左右对称设计', v: '上半弧保持整条亮白不截断、日月居中巡天；下半电量弧从左右两端同步向正底 6 点居中收缩，彻底消除单侧进度条在低电量时的视觉偏心，≤20% 自动亮橙预警。' },
+      { k: '手表端自定义', v: '长按表盘进入设置菜单可一键切换「光环天气图：隐藏（推荐）/ 显示」，默认把像素主角全留给外圈巡天的小太阳与小弯月。' }
     ],
     render: drawStyle1CenteredHalo
   },
   {
     id: 'dot-top-split',
-    code: '款式 2',
-    tag: '48 颗闭合点阵环 · 顶左画右字构图',
-    title: '48 点阵环 × 顶拼气象 + 数字秒',
-    desc: '把你认可的 48 颗圆点昼夜环做成完全不同的上区构图：顶部左像素天气 + 右大号温度日期，正中大时间带右下数字秒，底部居中倒计时与步数电量。',
-    chips: ['48 颗闭合点阵环', '顶部左画右字', '右下角清晰数字秒', '点阵视觉全统一'],
+    code: '款式 2 · 已升级',
+    tag: '60 颗点阵秒环 · 顶拼气象 + 数字秒',
+    title: '60 点阵秒环 × 顶拼气象 + 数字秒',
+    desc: '把外圈从 48 颗昼夜点阵升级为更直观的 60 颗秒针点阵环：整圈均匀清晰灰点托底、每 5 秒锚点略亮，橙红当前秒点带 8 颗短渐变拖尾，同时保留时间下方居中数字秒。',
+    chips: ['60 颗均匀灰点秒环', '8 秒短渐变彗星拖尾', '保留居中数字秒', '顶部左画右字'],
     details: [
-      { k: '构图差异', v: '既不是纯居中竖排，也不是下双栏——把像素天气和温度并排在顶部，把下半圈留给干净的居中倒计时与步数电量。' },
-      { k: '外环细节', v: '48 颗 LED 圆点绕满 360°（白昼亮白点、黑夜清晰的冷灰点、此刻橙红/纯白大点）。' }
+      { k: '秒针直观化升级', v: '放弃原先外圈 24h 日升日落点阵，改为 60 颗圆点按 1 秒 1 格顺时针推进，一眼可读秒且全圈均衡不偏心。' },
+      { k: '外环细节', v: '每 5 秒点略大提亮作锚点，其余底点清晰可见，当前秒点以橙红/纯白高亮并附 8 颗平滑渐隐拖尾。' }
     ],
     render: drawStyle2DotTopSplit
   },
   {
     id: 'bar-split',
-    code: '款式 3',
-    tag: '闭合流畅光环 · 中轴 60 秒光条 + 下双栏',
-    title: '闭合光环 × 60 秒光条',
-    desc: '顶部日期 + 正中大时间 + 中轴一条极细 60 秒平滑推进光条与秒数，下方左像素天气 / 右步数电量日落，一圆一直完全不打架。',
-    chips: ['闭合 360° 流畅环', '60 秒平滑细光条', '居中大时间', '下双栏高效率'],
+    code: '款式 3 · 已升级',
+    tag: '纯白整圈圆点秒针 · 中轴电量条 + 下双栏',
+    title: '纯白秒环 × 电量横条',
+    desc: '外圈升级为完整纯白大圆环 + 橙红圆点平滑走秒（真机为 1Hz 每秒一格），中轴横条顺势改为冷静的 0%–100% 电量进度条避免重复走秒，下方左像素天气 / 右步数电量。',
+    chips: ['360° 纯白整圈大圆环', '圆点平滑走秒(真机1Hz)', '中轴冷静电量横条', '下双栏无日落干扰'],
     details: [
-      { k: '动静分工', v: '外环管一天 24 小时，中轴细条管一分钟 60 秒，互不干扰。' },
-      { k: '真机省电', v: '抬手亮屏每秒推进，进入 AOD 息屏自动隐身省电。' }
+      { k: '视觉与分工', v: '整圈均质纯白圆环彻底稳住视觉重心，一颗带黑边隔离的橙红圆点绕圈走 60 秒；中轴横条转为硬件电量进度（≤20% 变橙红），与外环秒针互不重复。' },
+      { k: '真机刷新说明', v: '网页预览支持 60fps 丝滑连续滚动；佳明 Venu 4 真机亮屏硬件上限为 1Hz（每秒稳稳推进 6°）。' }
     ],
     render: drawStyle3BarSplit
   },
   {
     id: 'classic-split',
-    code: '款式 4',
-    tag: '闭合流畅光环 · 数字秒 + 下双栏',
-    title: '闭合光环 × 数字秒下双栏',
-    desc: '最利落的日常实用排版：完整 360° 昼夜环 + 顶部日期 + 大时间与右下角安静数字秒 + 下方左像素天气与右三行清晰数据。',
-    chips: ['闭合 360° 流畅环', '右下角清晰数字秒', '下双栏大字号', '0.2 秒极速读时'],
+    code: '款式 4 · 已升级',
+    tag: '纯白整圈圆点秒针 · 数字秒 + 下双栏',
+    title: '纯白秒环 × 数字秒下双栏',
+    desc: '极简高辨识度方案：外圈完整纯白大圆环 + 橙红圆点走秒，正中大时间配右下角数字秒，下方左像素天气与右双行大号步数电量（已去掉日落冗余项），同步纳入真机 5 合 1 第 5 款。',
+    chips: ['360° 纯白整圈大圆环', '圆点秒针 + 右下数字秒', '下双栏大字号', '已扩充进真机 5 合 1'],
     details: [
-      { k: '读时效率', v: '所有辅助字 ≥20px 高对比，抬手 0.2 秒扫清时间、天气、步数、电量与日落。' },
-      { k: '手表端切换', v: '以上 4 套不同排版将来全部打进同一块 Venu 4 表盘里，长按表盘即可随时在手表上切换！' }
+      { k: '读时效率', v: '整圈亮白外环无视觉偏斜，抬手 0.2 秒扫清时间、天气、步数与电量；长按左下看天气、右下看步数。' },
+      { k: '真机扩展收录', v: '作为本次扩展第 5 套（5 · 纯白秒环）编入真机 PixelHorizon.prg，手表端设置菜单一键切换。' }
     ],
     render: drawStyle4ClassicSplit
   }
@@ -576,6 +605,7 @@ const state = {
   accentIdx: 0,
   weather: 'night',
   mode: 'active',
+  showHaloIcon: false,
   simHour: -1,
   temp: 22,
   bat: 84,
@@ -686,30 +716,39 @@ function drawClosedSmoothRing(ctx, t, pal, showCardinalTicks = false) {
   ctx.fill();
 }
 
-function drawClosedDotRing48(ctx, t, pal) {
-  const curSlot = Math.floor(t.curH * 2) % 48;
-  for (let i = 0; i < 48; i++) {
-    const hVal = i * 0.5;
-    const rad = degToRad(hourToDeg(hVal));
-    const px = CX + Math.cos(rad) * 210;
-    const py = CY + Math.sin(rad) * 210;
-    const isNow = i === curSlot;
-    const isDay = hVal >= 6.8 && hVal <= 17.4;
+function drawClosedDotRing60(ctx, t, pal) {
+  const isMono = pal.id === 'mono';
+  const trailColors = isMono
+    ? ['#E4E9F2', '#BCC4D4', '#95A0B2', '#758094']
+    : ['#E05428', '#BD4B2A', '#964838', '#75524F'];
 
-    if (isNow) {
+  for (let i = 0; i < 60; i++) {
+    const rad = degToRad(i * 6);
+    const px = CX + Math.cos(rad) * 214;
+    const py = CY + Math.sin(rad) * 214;
+    const diff = (t.seconds - i + 60) % 60;
+
+    if (i === t.seconds) {
       ctx.fillStyle = pal.accent;
       ctx.beginPath();
-      ctx.arc(px, py, 6.4, 0, Math.PI * 2);
+      ctx.arc(px, py, 5.4, 0, Math.PI * 2);
       ctx.fill();
-    } else if (isDay) {
-      ctx.fillStyle = '#E8EDF5';
+    } else if (diff >= 1 && diff <= 8) {
+      const tier = diff <= 2 ? 0 : (diff <= 4 ? 1 : (diff <= 6 ? 2 : 3));
+      const r = diff <= 2 ? 4.0 : (diff <= 6 ? 3.1 : 2.4);
+      ctx.fillStyle = trailColors[tier];
       ctx.beginPath();
-      ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (i % 5 === 0) {
+      ctx.fillStyle = '#9FA9BC';
+      ctx.beginPath();
+      ctx.arc(px, py, 3.1, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.fillStyle = BASE.nightDot;
+      ctx.fillStyle = '#586274';
       ctx.beginPath();
-      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -771,33 +810,54 @@ function drawPrecisionTime(ctx, t, pal, opts = {}) {
   }
 }
 
+function drawPureWhiteSecondsRing(ctx, t, pal) {
+  const ringR = 212;
+  // Uninterrupted 360° crisp bright-white outer circle
+  ctx.save();
+  ctx.strokeStyle = '#EEF2F8';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(CX, CY, ringR, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Smooth 60fps orbiting accent dot (0s = 12 o'clock, clockwise) with pure-black knockout halo
+  const secRad = degToRad(t.secFloat * 6);
+  const nx = CX + Math.cos(secRad) * ringR;
+  const ny = CY + Math.sin(secRad) * ringR;
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(nx, ny, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawLowerTwinZone(ctx, t, pal, topY = 280) {
   ctx.strokeStyle = BASE.divider;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(CX, topY + 2);
-  ctx.lineTo(CX, topY + 78);
+  ctx.moveTo(CX, topY + 4);
+  ctx.lineTo(CX, topY + 76);
   ctx.stroke();
 
-  drawMiniPixelWeather(ctx, state.weather, 152, topY + 8, 4.9, pal);
+  drawMiniPixelWeather(ctx, state.weather, 150, topY + 8, 4.8, pal);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '600 22px Outfit, sans-serif';
   ctx.fillStyle = BASE.white;
-  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 152, topY + 66);
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 150, topY + 64);
 
   ctx.textAlign = 'left';
-  ctx.font = '600 21px "JetBrains Mono", Outfit, sans-serif';
+  ctx.font = '600 22px "JetBrains Mono", Outfit, sans-serif';
   ctx.fillStyle = BASE.white;
-  ctx.fillText(`${state.steps.toLocaleString()} 步`, 248, topY + 12);
+  ctx.fillText(`${state.steps.toLocaleString()} 步`, 248, topY + 24);
 
-  ctx.font = '600 21px "JetBrains Mono", Outfit, sans-serif';
+  ctx.font = '600 22px "JetBrains Mono", Outfit, sans-serif';
   ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.silver;
-  ctx.fillText(`电量 ${state.bat}%`, 248, topY + 42);
-
-  ctx.font = '500 17.5px Outfit, sans-serif';
-  ctx.fillStyle = BASE.soft;
-  ctx.fillText('日落 17:24', 248, topY + 70);
+  ctx.fillText(`电量 ${state.bat}%`, 248, topY + 58);
 }
 
 function drawCommonAOD(ctx, t, pal, isDotRing = false) {
@@ -838,92 +898,201 @@ function drawCommonAOD(ctx, t, pal, isDotRing = false) {
   ctx.fillText(`${t.month}/${t.day} ${t.wk} · ${WEATHER_LABELS[state.weather]} ${state.temp}°`, CX, CY + 64);
 }
 
+function drawCenteredPixelSprite(ctx, grid, centerX, centerY, pitch, pal) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const ox = centerX - ((cols - 1) * pitch) / 2;
+  const oy = centerY - ((rows - 1) * pitch) / 2;
+  const rWhite = pitch * 0.42;
+  const rAcc = pitch * 0.45;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ch = grid[r][c];
+      if (ch === '0') continue;
+      ctx.fillStyle = ch === '2' ? pal.accent : BASE.white;
+      ctx.beginPath();
+      ctx.arc(ox + c * pitch, oy + r * pitch, ch === '2' ? rAcc : rWhite, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawSkyDomeRing(ctx, t, pal) {
+  const ringR = 208;
+  const riseH = 6.5;
+  const setH = 17.5;
+  const isDaytime = t.curH >= riseH && t.curH <= setH;
+
+  let progress = 0.5;
+  if (isDaytime) {
+    progress = (t.curH - riseH) / (setH - riseH);
+  } else {
+    const nightSpan = (riseH + 24) - setH;
+    const elapsedNight = t.curH > setH ? (t.curH - setH) : (t.curH + 24 - setH);
+    progress = elapsedNight / nightSpan;
+  }
+  progress = Math.max(0, Math.min(1, progress));
+  const skyAngle = Math.PI + progress * Math.PI; // PI (9 o'clock East) -> 1.5*PI (12 o'clock) -> 2*PI (3 o'clock West)
+
+  // 1. Full unbroken bright-white upper sky dome arc (9 o'clock -> 12 o'clock -> 3 o'clock)
+  ctx.save();
+  ctx.strokeStyle = '#EEF2F8';
+  ctx.lineWidth = 5.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(CX, CY, ringR, Math.PI, Math.PI * 2, false);
+  ctx.stroke();
+
+  // 2. Lower hardware battery arc (center-symmetric contraction from both ends toward 6 o'clock 90° in Canvas)
+  const batPct = Math.max(0, Math.min(100, state.bat));
+  const trackStart = (4 * Math.PI) / 180;
+  const trackEnd = (176 * Math.PI) / 180;
+  ctx.strokeStyle = '#353D4B';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(CX, CY, ringR, trackStart, trackEnd, false);
+  ctx.stroke();
+
+  if (batPct > 0) {
+    const halfSpanDeg = (batPct / 100) * 86;
+    const a0 = ((90 - halfSpanDeg) * Math.PI) / 180;
+    const a1 = ((90 + halfSpanDeg) * Math.PI) / 180;
+    const isLowBat = batPct <= 20;
+    ctx.strokeStyle = isLowBat ? pal.accent : '#8F9BB0';
+    ctx.lineWidth = isLowBat ? 5 : 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(CX, CY, ringR, a0, a1, false);
+    ctx.stroke();
+  }
+
+  // 4. Crisp East/West horizon anchors + zenith/50%-battery midpoint ticks
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = BASE.silver;
+  ctx.beginPath();
+  ctx.moveTo(CX - 218, CY); ctx.lineTo(CX - 198, CY);
+  ctx.moveTo(CX + 198, CY); ctx.lineTo(CX + 218, CY);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#626C7E';
+  ctx.beginPath();
+  ctx.moveTo(CX, CY - 216); ctx.lineTo(CX, CY - 200);
+  ctx.moveTo(CX, CY + 200); ctx.lineTo(CX, CY + 216);
+  ctx.stroke();
+  ctx.restore();
+
+  // 5. Orbiting 7x7 Pixel Sun (day) or Pixel Crescent Moon (night) with pure-black knockout halo
+  const sx = CX + Math.cos(skyAngle) * ringR;
+  const sy = CY + Math.sin(skyAngle) * ringR;
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(sx, sy, 15, 0, Math.PI * 2);
+  ctx.fill();
+  drawCenteredPixelSprite(ctx, isDaytime ? MINI_SUN_7X7 : MINI_MOON_7X7, sx, sy, 3.0, pal);
+}
+
 // =========================================================
-// STYLE 1: Rescued Centered Halo (Your Screenshot, All Bugs Fixed!)
+// STYLE 1: Centered Halo · Upper-Sky East-to-West Pixel Sun/Moon Dome
 // =========================================================
 function drawStyle1CenteredHalo(ctx, t, pal, aod) {
   clearWatch(ctx);
   if (aod) { drawCommonAOD(ctx, t, pal, false); ctx.restore(); return; }
 
-  drawClosedSmoothRing(ctx, t, pal, true);
+  drawSkyDomeRing(ctx, t, pal);
 
-  // Compact borderless 9x7 pixel weather centered at top
-  drawMiniPixelWeather(ctx, state.weather, CX, 66, 5.2, pal);
+  const headerY = state.showHaloIcon ? 132 : 122;
+  const timeY   = state.showHaloIcon ? 224 : 222;
+  const secY    = state.showHaloIcon ? 306 : 304;
+  const botY    = state.showHaloIcon ? 354 : 352;
+
+  if (state.showHaloIcon) {
+    drawMiniPixelWeather(ctx, state.weather, CX, 76, 4.2, pal);
+  }
 
   // Weather + Date centered
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '600 22px Outfit, sans-serif';
   ctx.fillStyle = BASE.silver;
-  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°  ·  ${t.month}/${t.day} ${t.wk}`, CX, 134);
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°  ·  ${t.month}/${t.day} ${t.wk}`, CX, headerY);
 
   // Pure Centered Zero-Overlap Hero Time
-  drawPrecisionTime(ctx, t, pal, { y: 224, size: 116, showInlineSec: false });
+  drawPrecisionTime(ctx, t, pal, { y: timeY, size: 118, showInlineSec: false });
 
-  // Daylight Countdown
+  // Quiet centered numeric seconds replacing sunrise/sunset countdown
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(CX - 22, secY, 4, 0, Math.PI * 2);
+  ctx.fill();
   ctx.textAlign = 'center';
-  ctx.font = '500 20px Outfit, sans-serif';
-  ctx.fillStyle = BASE.silver;
-  ctx.fillText(getDaylightText(t.curH), CX, 314);
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 24px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = '#A6AEBC';
+  ctx.fillText(t.s, CX + 8, secY + 1);
 
   // Steps & Battery
   ctx.font = '500 20px "JetBrains Mono", Outfit, sans-serif';
   ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.soft;
-  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  ${state.bat}%`, CX, 356);
+  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  ${state.bat}%`, CX, botY);
 
   ctx.restore();
 }
 
 // =========================================================
-// STYLE 2: 48-Dot Ring + Top Left/Right Split + Inline Seconds
+// STYLE 2: 60-Dot Seconds Ring + Top Left/Right Split + Centered Numeric Seconds
 // =========================================================
 function drawStyle2DotTopSplit(ctx, t, pal, aod) {
   clearWatch(ctx);
   if (aod) { drawCommonAOD(ctx, t, pal, true); ctx.restore(); return; }
 
-  drawClosedDotRing48(ctx, t, pal);
+  drawClosedDotRing60(ctx, t, pal);
 
   // Top Left: compact 9x7 borderless pixel weather
-  drawMiniPixelWeather(ctx, state.weather, 162, 86, 5.0, pal);
+  drawMiniPixelWeather(ctx, state.weather, 158, 86, 4.8, pal);
 
-  // Top Right: crisp Temp + Weather + Date
+  // Top Right: crisp Weather + Temp + Date
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 28px Outfit, sans-serif';
+  ctx.font = '700 25px Outfit, sans-serif';
   ctx.fillStyle = BASE.white;
-  ctx.fillText(`${state.temp}°`, 206, 96);
-  ctx.font = '600 20px Outfit, sans-serif';
-  ctx.fillStyle = BASE.silver;
-  ctx.fillText(WEATHER_LABELS[state.weather], 256, 98);
+  ctx.fillText(`${WEATHER_LABELS[state.weather]} ${state.temp}°`, 198, 94);
 
   ctx.font = '500 19px Outfit, sans-serif';
   ctx.fillStyle = BASE.soft;
-  ctx.fillText(`${t.month}月${t.day}日 ${t.wk}`, 206, 128);
+  ctx.fillText(`${t.month}月${t.day}日 ${t.wk}`, 198, 124);
 
-  // Center Hero Time + Inline Seconds
-  drawPrecisionTime(ctx, t, pal, { y: 222, size: 112, showInlineSec: true });
+  // Center Hero Time
+  drawPrecisionTime(ctx, t, pal, { y: 224, size: 118, showInlineSec: false });
 
-  // Bottom Centered Countdown + Steps/Bat
+  // Centered quiet numeric seconds retained below time
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath();
+  ctx.arc(CX - 22, 304, 4, 0, Math.PI * 2);
+  ctx.fill();
   ctx.textAlign = 'center';
-  ctx.font = '500 20px Outfit, sans-serif';
-  ctx.fillStyle = BASE.silver;
-  ctx.fillText(getDaylightText(t.curH), CX, 314);
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 24px "JetBrains Mono", Outfit, sans-serif';
+  ctx.fillStyle = '#A6AEBC';
+  ctx.fillText(t.s, CX + 8, 305);
 
+  // Bottom Centered Battery & Steps
   ctx.font = '500 20px "JetBrains Mono", Outfit, sans-serif';
   ctx.fillStyle = state.bat <= 20 ? pal.accent : BASE.soft;
-  ctx.fillText(`${state.steps.toLocaleString()} 步  ·  ${state.bat}%`, CX, 356);
+  ctx.fillText(`电量 ${state.bat}%  ·  ${state.steps.toLocaleString()} 步`, CX, 354);
 
   ctx.restore();
 }
 
 // =========================================================
-// STYLE 3: Closed Ring + 60s Horizontal Light Bar + Lower Twin
+// STYLE 3: Pure-White Seconds Ring + Horizontal Battery Bar + Lower Twin
 // =========================================================
 function drawStyle3BarSplit(ctx, t, pal, aod) {
   clearWatch(ctx);
   if (aod) { drawCommonAOD(ctx, t, pal, false); ctx.restore(); return; }
 
-  drawClosedSmoothRing(ctx, t, pal, false);
+  drawPureWhiteSecondsRing(ctx, t, pal);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -933,51 +1102,53 @@ function drawStyle3BarSplit(ctx, t, pal, aod) {
 
   drawPrecisionTime(ctx, t, pal, { y: 174, size: 118, showInlineSec: false });
 
-  // 60s Horizontal Light Bar
+  // Horizontal Battery Bar (replaces duplicate 60s bar now that outer ring is seconds!)
   const barY = 248;
-  const bx0 = 104, bx1 = 314;
-  const ratio = t.secFloat / 60;
+  const bx0 = 104, bx1 = 308;
+  const batPct = Math.max(0, Math.min(100, state.bat));
+  const ratio = batPct / 100;
   const curX = bx0 + (bx1 - bx0) * ratio;
+  const isLowBat = batPct <= 20;
 
   ctx.lineCap = 'round';
-  ctx.strokeStyle = '#2B303B';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#353D4B';
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.moveTo(bx0, barY);
   ctx.lineTo(bx1, barY);
   ctx.stroke();
 
   if (ratio > 0.005) {
-    ctx.strokeStyle = BASE.silver;
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = isLowBat ? pal.accent : '#9BA6B8';
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(bx0, barY);
     ctx.lineTo(curX, barY);
     ctx.stroke();
   }
 
-  ctx.fillStyle = pal.accent;
+  ctx.fillStyle = isLowBat ? pal.accent : '#EEF2F8';
   ctx.beginPath();
   ctx.arc(curX, barY, 4, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.textAlign = 'left';
   ctx.font = '600 17px "JetBrains Mono", monospace';
-  ctx.fillStyle = pal.accent;
-  ctx.fillText(`${t.s}s`, bx1 + 12, barY + 1);
+  ctx.fillStyle = isLowBat ? pal.accent : BASE.silver;
+  ctx.fillText(`${batPct}%`, bx1 + 12, barY + 1);
 
   drawLowerTwinZone(ctx, t, pal, 282);
   ctx.restore();
 }
 
 // =========================================================
-// STYLE 4: Closed Ring + Inline Seconds + Lower Twin
+// STYLE 4: Pure-White Seconds Ring + Inline Seconds + Lower Twin
 // =========================================================
 function drawStyle4ClassicSplit(ctx, t, pal, aod) {
   clearWatch(ctx);
   if (aod) { drawCommonAOD(ctx, t, pal, false); ctx.restore(); return; }
 
-  drawClosedSmoothRing(ctx, t, pal, false);
+  drawPureWhiteSecondsRing(ctx, t, pal);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -1110,6 +1281,13 @@ document.querySelectorAll('#modeGroup .seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     state.mode = btn.dataset.mode;
     document.querySelectorAll('#modeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.querySelectorAll('#haloIconGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.showHaloIcon = btn.dataset.haloIcon === '1';
+    document.querySelectorAll('#haloIconGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
   });
 });
 

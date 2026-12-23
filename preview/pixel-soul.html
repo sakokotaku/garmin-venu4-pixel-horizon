@@ -549,7 +549,7 @@
       id: 'concentric-track',
       num: '03',
       name: '同心秒轨',
-      refinement: '把「106px 时间 + 10px 间距 + 42×40 秒数读数窗」作为整体重新找平左右视觉中心，外圈升级为 12 秒渐隐彗星拖尾秒轨。',
+      refinement: '把「106px 时间 + 10px 间距 + 42×40 秒数读数窗」作为整体重新找平左右视觉中心，提亮整圈 60 格灰白基础刻度（#5E687A / #AAB4C6）稳住全圆重心，外圈配 12 秒平滑渐隐彗星拖尾。',
       memory: '外圈 60 格精密刻度 + 彗星拖尾 + 右侧方括秒数窗。',
       fit: '长按上方天气日期区看天气，长按下方电量步数区看步数；息屏仅留大时间。',
       zones: [
@@ -875,12 +875,16 @@
     }
 
     ctx.save();
+    const isWhiteAccent = state.accent === '#FFFFFF';
+    const trailPalette = isWhiteAccent
+      ? ['#E4E9F2', '#BCC4D4', '#95A0B2', '#758094']
+      : ['#E05428', '#BD4B2A', '#964838', '#75524F'];
     for (let i = 0; i < 60; i++) {
       const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
       const isMajor = i % 5 === 0;
-      const rOuter = 215;
-      const rInner = i === clock.s ? 199 : (isMajor ? 205 : 209);
+      const rOuter = 217;
       const diff = (clock.s - i + 60) % 60;
+      const rInner = i === clock.s ? 197 : (isMajor ? 204 : (diff > 0 && diff <= 12 ? 207 : 209));
 
       ctx.beginPath();
       ctx.moveTo(CX + Math.cos(a) * rInner, CY + Math.sin(a) * rInner);
@@ -889,14 +893,12 @@
         ctx.strokeStyle = state.accent;
         ctx.lineWidth = 3.2;
       } else if (diff > 0 && diff <= 12) {
-        const alpha = Math.max(0.08, 0.82 - diff * 0.062);
-        ctx.strokeStyle = state.accent === '#FFFFFF'
-          ? `rgba(255,255,255,${alpha.toFixed(2)})`
-          : `rgba(255,90,38,${alpha.toFixed(2)})`;
-        ctx.lineWidth = 2.1;
+        const tier = diff <= 3 ? 0 : (diff <= 6 ? 1 : (diff <= 9 ? 2 : 3));
+        ctx.strokeStyle = trailPalette[tier];
+        ctx.lineWidth = 2.2;
       } else {
-        ctx.strokeStyle = isMajor ? '#444B59' : '#22262F';
-        ctx.lineWidth = isMajor ? 2 : 1.3;
+        ctx.strokeStyle = isMajor ? '#AAB4C6' : '#5E687A';
+        ctx.lineWidth = isMajor ? 2.2 : 1.8;
       }
       ctx.lineCap = 'round';
       ctx.stroke();

@@ -213,8 +213,8 @@ def generate_launcher_icon():
 
 if __name__ == "__main__":
     ui_chars = (
-        " 0123456789,./:-°%·"
-        "月日周一二三四五六步电量晴多云阴小中大雨雷雪雾霾风夜无"
+        " 0123456789,./:-°%·hm"
+        "月日周一二三四五六步电量晴多云阴小中大雨雷雪雾霾风夜无出落距剩已入明"
     )
 
     # 1. Hero digits (Outfit Bold, tight equal-width tabular slots)
