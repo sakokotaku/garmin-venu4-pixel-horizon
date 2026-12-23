@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-23 (新 4 合 1 改版：接入 1-1 居中光环与 3-2 全点阵 LED、1-2 改 60 点阵秒环、提亮同心秒轨底圈)
+- `scripts/generate_fonts.py` & `watchface/resources/fonts/{ui_28,ui_24,ui_20}.{fnt,png}`：补齐日出/日落倒计时所需字形 `出落距剩已入明hm` 并重切全部位图字体。
+- `watchface/source/PixelHorizon{Settings,Delegate,View}.mc` & `watchface/bin/PixelHorizon.prg`：撤下「河石贴边」「极昼双轨」，重构为新 4 合 1（`1 · 居中光环` 默认 / `2 · 同心秒轨` 提亮整圈灰白刻度 `#5E687A`/`#AAB4C6` 与拖尾色阶消除视觉偏心 / `3 · 60点阵秒环` 将原 1-2 外圈改为 60 颗均匀灰点秒环+8 秒渐变拖尾并保留居中数字秒 / `4 · 全点阵LED` 移植 5×7 LED 矩阵时间、60 秒点阵环与低功耗点阵 AOD），统一 4 款长按顶天气/底步数热区，重新编译 Release 包（42.6 KB）。
+- `preview/{index,pixel-soul,bold}.html`、`docs/screenshots/{index-02,pixel-soul-03,bold-02}.png`、`README.md`、`rules/{design-principles,active-projects}.md`：同步更新预览渲染逻辑、重拍 3 张改动样式高清圆屏截图并刷新 README 真机 4 合 1 展板与规则索引。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 42.6 KB 真机包，`capture_screenshots.py` 导出并经人工看图核验改动样式截图无重叠与偏心问题，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
 ## 2026-12-17 (调整 README 顶部致同行寄语措辞为温和协作风格)
 - `README.md`：将顶部面向设计师的寄语替换为温和版（保留方法论开放共享与成品非商用边界），并推送至 `origin/main`。
 - 验证：`git status -sb` 确认仅改动 `README.md` 与 `CHANGELOG.md` 且远端推送成功。

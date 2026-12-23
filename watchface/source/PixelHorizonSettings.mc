@@ -3,7 +3,7 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 module PixelHorizonConfig {
-    const KEY_STYLE = "ph_style"; // 0=河石贴边, 1=同心秒轨, 2=48点阵环, 3=极昼双轨
+    const KEY_STYLE = "ph_style"; // 0=居中光环, 1=同心秒轨, 2=60点阵秒环, 3=全点阵LED
     const KEY_COLOR = "ph_color"; // 0=国际橙红 (#FF5A26), 1=纯粹极简白 (#FFFFFF)
 
     function getStyle() as Number {
@@ -34,11 +34,11 @@ module PixelHorizonConfig {
         if (style == 1) {
             return "2 · 同心秒轨";
         } else if (style == 2) {
-            return "3 · 48点阵环";
+            return "3 · 60点阵秒环";
         } else if (style == 3) {
-            return "4 · 极昼双轨";
+            return "4 · 全点阵LED";
         }
-        return "1 · 河石贴边";
+        return "1 · 居中光环";
     }
 
     function getColorLabel(mode as Number) as String {
@@ -62,18 +62,32 @@ module PixelHorizonConfig {
         return 0x7A3219;
     }
 
-    // Smooth 4-level fade for Style 2 (同心秒轨) 12-second comet trail
+    // Balanced 4-level fade for Style 2 (同心秒轨) 12-second comet trail, blending smoothly into visible base ticks
     function getAccentTrailHex(mode as Number, diff as Number) as Number {
         if (mode == 1) {
-            if (diff <= 3) { return 0xC8CED8; }
-            if (diff <= 6) { return 0x8C929D; }
-            if (diff <= 9) { return 0x565C66; }
-            return 0x30353E;
+            if (diff <= 3) { return 0xE4E9F2; }
+            if (diff <= 6) { return 0xBCC4D4; }
+            if (diff <= 9) { return 0x95A0B2; }
+            return 0x758094;
         }
-        if (diff <= 3) { return 0xCC4820; }
-        if (diff <= 6) { return 0x923418; }
-        if (diff <= 9) { return 0x5C2211; }
-        return 0x33160E;
+        if (diff <= 3) { return 0xE05428; }
+        if (diff <= 6) { return 0xBD4B2A; }
+        if (diff <= 9) { return 0x964838; }
+        return 0x75524F;
+    }
+
+    // Short 8-second fade for Style 3 (60点阵秒环) dot comet trail
+    function getDotTrailHex(mode as Number, diff as Number) as Number {
+        if (mode == 1) {
+            if (diff <= 2) { return 0xE4E9F2; }
+            if (diff <= 4) { return 0xBCC4D4; }
+            if (diff <= 6) { return 0x95A0B2; }
+            return 0x758094;
+        }
+        if (diff <= 2) { return 0xE05428; }
+        if (diff <= 4) { return 0xBD4B2A; }
+        if (diff <= 6) { return 0x964838; }
+        return 0x75524F;
     }
 }
 

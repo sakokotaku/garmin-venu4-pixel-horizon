@@ -52,39 +52,39 @@
 
 ## 三、当前真机包内置 4 合 1 实览（`PixelHorizon.prg`）
 
-> 已将早期的 **「48 点阵环」** 重新接回真机工程，当前 `.prg` 手表端可直接切换以下 **4 套**：
+> 当前 `.prg` 已升级为精简 **4 合 1**（撤下「河石贴边」与「极昼双轨」，纳入 **1-1 居中光环** 与 **3-2 全点阵 LED**，同时将 **1-2** 改造为更直观的 **60 点阵秒环**，并提亮 **同心秒轨** 整圈基础刻度稳住视觉重心）：
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/screenshots/pixel-soul-01.png" width="175" alt="1 河石贴边" /><br />
-      <strong>1 · 河石贴边（默认）</strong><br />
-      <sub>上下原生弧形排版 · 134px 大时间</sub>
+      <img src="docs/screenshots/index-01.png" width="175" alt="1 居中光环" /><br />
+      <strong>1 · 居中光环（默认）</strong><br />
+      <sub>24h 昼夜闭合环 · 居中对称气象</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/screenshots/pixel-soul-03.png" width="175" alt="2 同心秒轨" /><br />
       <strong>2 · 同心秒轨</strong><br />
-      <sub>60 格 12 秒彗星拖尾 · 右侧秒数窗</sub>
+      <sub>60 格提亮均衡刻度 · 12 秒彗星拖尾</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/index-02.png" width="175" alt="3 48点阵环" /><br />
-      <strong>3 · 48 点阵环（已回归）</strong><br />
-      <sub>外圈 48 颗昼夜圆点 · 橙红时刻点</sub>
+      <img src="docs/screenshots/index-02.png" width="175" alt="3 60点阵秒环" /><br />
+      <strong>3 · 60 点阵秒环</strong><br />
+      <sub>60 颗均匀灰点秒环 · 保留居中数字秒</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/pixel-soul-04.png" width="175" alt="4 极昼双轨" /><br />
-      <strong>4 · 极昼双轨</strong><br />
-      <sub>62/38 黄金十字分割 · 左天气右步数</sub>
+      <img src="docs/screenshots/bold-02.png" width="175" alt="4 全点阵 LED" /><br />
+      <strong>4 · 全点阵 LED</strong><br />
+      <sub>5×7 硬件点阵时间 · 60 秒 LED 脉冲环</sub>
     </td>
   </tr>
 </table>
 
 | 手表菜单编号 | 样式名称 | 真机长按热区 & 实现细节 | 源码方法 |
 | :--- | :--- | :--- | :--- |
-| **1（默认）** | **河石贴边** | Venu 4 原生 `36px` 矢量弧字内收至 `r=195`（顶部日期+独立圆点防重叠+橙色天气 / 底部电量+步数）+ 左右 `r=223` 微弧；长按顶弧跳天气、底弧跳步数。 | `drawStylePebbleArc` |
-| **2** | **同心秒轨** | 外圈 `r=224` 60 格刻度 + 12 秒彗星拖尾 + 顶部两行放大气象日期（左点阵图、右上 `28px` 天气温度、右下 `24px` 日期星期）+ `116px` 等宽时间与圆角秒数窗；长按顶部跳天气、底部跳步数。 | `drawStyleConcentricTrack` |
-| **3（已回归）** | **48 点阵环** | 外圈 `r=220` 一圈 48 颗昼夜点阵圆点 + 顶部左图右字气象日期 + 真机升级 `134px` 居中大时间 + 居中秒点；长按顶部跳天气、底部跳步数。 | `drawStyleDotRing48` |
-| **4** | **极昼双轨** | `62/38` 黄金十字细线分区；长按左下角跳天气、右下角跳步数。 | `drawStyleDaylightSplit` |
+| **1（默认）** | **居中光环** | 外圈 `r=216` 闭合 24h 昼夜平滑光环（真实日出日落弧 + 四向微刻 + 黑边防粘连橙红时刻点）+ 居中像素气象 + `134px` 等宽时间 + 真实日出/日落倒计时与步数电量；长按顶部跳天气、底部跳步数。 | `drawStyleCenteredHalo` |
+| **2** | **同心秒轨** | 外圈 `r=224` 60 格刻度（提亮全圈基础灰刻度 `#5E687A` 与 5 秒主刻度 `#AAB4C6` 稳住整圆重心）+ 12 秒平滑彗星拖尾 + 顶部两行放大气象日期 + `116px` 等宽时间与圆角秒数窗；长按顶部跳天气、底部跳步数。 | `drawStyleConcentricTrack` |
+| **3** | **60 点阵秒环** | 由原 1-2 升级：外圈 `r=218` 60 颗均匀清晰灰点秒环（每 5 秒锚点提亮 + 橙红当前秒点配 8 秒短渐变拖尾）+ 顶部左图右字气象日期 + `134px` 等宽时间 + 保留时间下方居中数字秒；长按顶部跳天气、底部跳步数。 | `drawStyleDotRing60` |
+| **4** | **全点阵 LED** | 完整移植 3-2：外圈 `r=218` 60 颗 LED 走秒点阵环 + 顶部像素气象 + 中央自研 5×7 圆点 LED 矩阵 `HH:MM`（含独立低功耗点阵 AOD）+ 底部日期与步数电量；长按顶部跳天气、底部跳步数。 | `drawStyleGiantMatrix` |
 
 ---
 
@@ -97,12 +97,12 @@
     <td align="center" width="50%">
       <img src="docs/screenshots/index-01.png" width="210" alt="款式 1 居中光环" /><br />
       <strong>款式 1 · 居中光环 × 像素气象</strong><br />
-      <sub>闭合 24h 昼夜平滑圆环 + 垂直对称排版 · 状态：原型归档</sub>
+      <sub>闭合 24h 昼夜平滑圆环 + 垂直对称排版 · <strong>✅ 已进真机（样式 1 · 默认）</strong></sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/index-02.png" width="210" alt="款式 2 48点阵环" /><br />
-      <strong>款式 2 · 48 点阵环 × 顶拼气象 + 数字秒</strong><br />
-      <sub>外圈 48 颗昼夜点阵 + 橙红时刻点 · <strong>✅ 已进真机（样式 3）</strong></sub>
+      <img src="docs/screenshots/index-02.png" width="210" alt="款式 2 60点阵秒环" /><br />
+      <strong>款式 2 · 60 点阵秒环 × 顶拼气象 + 数字秒</strong><br />
+      <sub>外圈 60 颗均匀灰点秒环 + 8 秒短渐变拖尾 + 保留居中数字秒 · <strong>✅ 已进真机（样式 3）</strong></sub>
     </td>
   </tr>
   <tr>
@@ -126,7 +126,7 @@
     <td align="center" width="50%">
       <img src="docs/screenshots/pixel-soul-01.png" width="210" alt="01 河石贴边" /><br />
       <strong>01 · 河石贴边</strong><br />
-      <sub>上下圆弧贴边 + 居中大时间与秒点 · <strong>✅ 已进真机（样式 1）</strong></sub>
+      <sub>上下圆弧贴边 + 居中大时间与秒点 · 状态：原型归档</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshots/pixel-soul-02.png" width="210" alt="02 胶囊切片" /><br />
@@ -138,12 +138,12 @@
     <td align="center" width="50%">
       <img src="docs/screenshots/pixel-soul-03.png" width="210" alt="03 同心秒轨" /><br />
       <strong>03 · 同心秒轨</strong><br />
-      <sub>外圈 60 格彗星拖尾 + 右侧方括秒窗 · <strong>✅ 已进真机（样式 2）</strong></sub>
+      <sub>外圈 60 格提亮均衡刻度 + 彗星拖尾 + 右侧方括秒窗 · <strong>✅ 已进真机（样式 2）</strong></sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshots/pixel-soul-04.png" width="210" alt="04 极昼双轨" /><br />
       <strong>04 · 极昼双轨</strong><br />
-      <sub>62/38 黄金十字分区 · <strong>✅ 已进真机（样式 4）</strong></sub>
+      <sub>62/38 黄金十字分区 · 状态：原型归档</sub>
     </td>
   </tr>
 </table>
@@ -160,7 +160,7 @@
     <td align="center" width="50%">
       <img src="docs/screenshots/bold-02.png" width="210" alt="02 全点阵 LED" /><br />
       <strong>02 · Giant Matrix · 全点阵 LED</strong><br />
-      <sub>全屏 5×7 复古 LED 点阵 · 状态：探索原型</sub>
+      <sub>全屏 5×7 复古 LED 点阵 + 60 秒点阵环 · <strong>✅ 已进真机（样式 4）</strong></sub>
     </td>
   </tr>
   <tr>
