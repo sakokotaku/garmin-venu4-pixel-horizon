@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-23 (居中光环上半弧统一为整条亮白双色环，增强对称与辨识度)
+- `watchface/source/PixelHorizonView.mc`、`watchface/bin/PixelHorizon.prg`、`preview/index.html` & `docs/screenshots/index-01.png`：将样式 1（`drawStyleCenteredHalo`）上半天幕弧从按进度截断改为整条贯通亮白弧（`#EEF2F8` + 圆形端点），像素太阳/弯月在其上顺滑东升西落，下半弧保持冷灰电量弧（`≤20%` 橙红预警），形成强烈“上白下灰”对称双色环视觉；重编 Release 包（43.4 KB）并刷新 `index-01.png`。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.4 KB 真机包，人工看图核验白天太阳与夜间弯月+低电预警状态均对称清晰，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
 ## 2026-12-23 (居中光环下半弧升级为 0%–100% 手表电量弧，消除装饰废线)
 - `watchface/source/PixelHorizonView.mc` & `watchface/bin/PixelHorizon.prg`：将样式 1（`drawStyleCenteredHalo`）下半圆从纯闭合装饰线升级为 `0%–100%` 手表电量弧（左 184°=0% → 正底 270°=50% → 右 356°=100%，平时低调冷银灰 `#8F9BB0`、电量 `≤20%` 自动加粗并高亮为点缀橙红预警），与上半圈东升西落像素日月弧以左右地平线刻度干净分隔；重编 Release 包（43.5 KB）。
 - `preview/index.html`、`docs/screenshots/index-01.png`、`README.md`、`rules/active-projects.md`：同步下半圈电量弧渲染逻辑，刷新 `index-01.png` 与文档说明。

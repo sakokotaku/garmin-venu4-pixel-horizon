@@ -23,8 +23,6 @@ class PixelHorizonView extends WatchUi.WatchFace {
     private const COL_BG          = 0x000000;
     private const COL_WHITE       = 0xFFFFFF;
     private const COL_DAY_ARC     = 0xEEF2F8;
-    private const COL_MOON_ARC    = 0x9FAAC0;
-    private const COL_SKY_TRACK   = 0x5C677B;
     private const COL_BAT_ARC     = 0x8F9BB0;
     private const COL_BAT_TRACK   = 0x353D4B;
     private const COL_SILVER      = 0xD8DEE9;
@@ -302,22 +300,14 @@ class PixelHorizonView extends WatchUi.WatchFace {
         if (progress > 1.0) { progress = 1.0; }
         var skyDeg = 180.0 - (progress * 180.0);
 
-        // 2. Upper full sky dome track (180° -> 0° CW)
-        dc.setPenWidth(4);
-        dc.setColor(COL_SKY_TRACK, Graphics.COLOR_TRANSPARENT);
+        // 2. Full unbroken bright-white upper sky dome arc (180° -> 0° CW) with crisp rounded end-caps
+        dc.setPenWidth(5);
+        dc.setColor(COL_DAY_ARC, Graphics.COLOR_TRANSPARENT);
         dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 180, 0);
+        drawRingDot(dc, cx, cy, ringR, 180.0, 3, COL_DAY_ARC);
+        drawRingDot(dc, cx, cy, ringR, 0.0, 3, COL_DAY_ARC);
 
-        // 3. Elapsed illuminated sky path from East (180°) up to current sun/moon position
-        var activeArcCol = isDaytime ? COL_DAY_ARC : COL_MOON_ARC;
-        var skyDegInt = Math.round(skyDeg).toNumber();
-        if (skyDegInt < 179) {
-            dc.setPenWidth(5);
-            dc.setColor(activeArcCol, Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 180, skyDegInt);
-            drawRingDot(dc, cx, cy, ringR, 180.0, 2, activeArcCol);
-        }
-
-        // 4. Lower hardware battery arc (Left 184° = 0% -> Bottom 270° = 50% -> Right 356° = 100%)
+        // 3. Lower hardware battery arc (Left 184° = 0% -> Bottom 270° = 50% -> Right 356° = 100%)
         var batClamped = bat;
         if (batClamped < 0) { batClamped = 0; }
         if (batClamped > 100) { batClamped = 100; }

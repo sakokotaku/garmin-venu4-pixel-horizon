@@ -914,26 +914,16 @@ function drawSkyDomeRing(ctx, t, pal) {
   progress = Math.max(0, Math.min(1, progress));
   const skyAngle = Math.PI + progress * Math.PI; // PI (9 o'clock East) -> 1.5*PI (12 o'clock) -> 2*PI (3 o'clock West)
 
-  // 1. Full upper sky dome track (9 o'clock -> 12 o'clock -> 3 o'clock)
+  // 1. Full unbroken bright-white upper sky dome arc (9 o'clock -> 12 o'clock -> 3 o'clock)
   ctx.save();
-  ctx.strokeStyle = '#5C677B';
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'butt';
+  ctx.strokeStyle = '#EEF2F8';
+  ctx.lineWidth = 5.5;
+  ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.arc(CX, CY, ringR, Math.PI, Math.PI * 2, false);
   ctx.stroke();
 
-  // 2. Elapsed illuminated sky arc from East up to current sun/moon
-  if (progress > 0.01) {
-    ctx.strokeStyle = isDaytime ? '#EEF2F8' : '#9FAAC0';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(CX, CY, ringR, Math.PI, skyAngle, false);
-    ctx.stroke();
-  }
-
-  // 3. Lower hardware battery arc (Left 176° = 0% -> Bottom 90° = 50% -> Right 4° = 100%, CCW in Canvas)
+  // 2. Lower hardware battery arc (Left 176° = 0% -> Bottom 90° = 50% -> Right 4° = 100%, CCW in Canvas)
   const batPct = Math.max(0, Math.min(100, state.bat));
   const batStart = (176 * Math.PI) / 180;
   const batFullEnd = (4 * Math.PI) / 180;
