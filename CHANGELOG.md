@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-23 (居中光环下半弧升级为 0%–100% 手表电量弧，消除装饰废线)
+- `watchface/source/PixelHorizonView.mc` & `watchface/bin/PixelHorizon.prg`：将样式 1（`drawStyleCenteredHalo`）下半圆从纯闭合装饰线升级为 `0%–100%` 手表电量弧（左 184°=0% → 正底 270°=50% → 右 356°=100%，平时低调冷银灰 `#8F9BB0`、电量 `≤20%` 自动加粗并高亮为点缀橙红预警），与上半圈东升西落像素日月弧以左右地平线刻度干净分隔；重编 Release 包（43.5 KB）。
+- `preview/index.html`、`docs/screenshots/index-01.png`、`README.md`、`rules/active-projects.md`：同步下半圈电量弧渲染逻辑，刷新 `index-01.png` 与文档说明。
+- 验证：`monkeyc -w -l 2 -r` 零报错零警告编出 43.5 KB 真机包，人工看图核验正常电量（84%）与低电预警（18%）两种状态均清晰无重叠，于分支 `feature-4in1-redesign-20261223-2008` 完成本地提交。
+
 ## 2026-12-23 (居中光环升级为「上半圈东升西落 · 像素日月巡天」并新增光环天气图自定义开关)
 - `watchface/source/PixelHorizonSettings.mc`：手表端原生 `Menu2` 设置菜单新增第 3 项 `光环天气图`（`ph_halo_icon`，默认 `隐藏（推荐）` / 可切换 `显示`）。
 - `watchface/source/PixelHorizonView.mc` & `watchface/bin/PixelHorizon.prg`：将样式 1（`drawStyleCenteredHalo`）重构为上半圈东升西落天幕弧（`r=208`，白天 7×7 像素太阳、入夜 7×7 像素弯月从 9 点升至 12 点再落至 3 点，下半圈暗灰闭合），删掉日出/日落倒计时文字并改配居中数字秒，支持按设置开关顶部像素天气图，同时清理未使用的日落格式化辅助函数；重编 Release 包（43.3 KB）。

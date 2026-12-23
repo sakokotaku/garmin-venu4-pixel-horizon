@@ -25,10 +25,11 @@ class PixelHorizonView extends WatchUi.WatchFace {
     private const COL_DAY_ARC     = 0xEEF2F8;
     private const COL_MOON_ARC    = 0x9FAAC0;
     private const COL_SKY_TRACK   = 0x5C677B;
+    private const COL_BAT_ARC     = 0x8F9BB0;
+    private const COL_BAT_TRACK   = 0x353D4B;
     private const COL_SILVER      = 0xD8DEE9;
     private const COL_SEC         = 0xA6AEBC;
     private const COL_MUTED       = 0x8C94A3;
-    private const COL_NIGHT_RING  = 0x434C5C;
     private const COL_CARDINAL    = 0x626C7E;
     private const COL_TICK_MAJOR  = 0xAAB4C6;
     private const COL_TICK_MINOR  = 0x5E687A;
@@ -301,11 +302,7 @@ class PixelHorizonView extends WatchUi.WatchFace {
         if (progress > 1.0) { progress = 1.0; }
         var skyDeg = 180.0 - (progress * 180.0);
 
-        // 2. Lower calm horizon closing arc (180° -> 360° CCW) + Upper full sky dome track (180° -> 0° CW)
-        dc.setPenWidth(3);
-        dc.setColor(COL_NIGHT_RING, Graphics.COLOR_TRANSPARENT);
-        dc.drawArc(cx, cy, ringR, Graphics.ARC_COUNTER_CLOCKWISE, 180, 0);
-
+        // 2. Upper full sky dome track (180° -> 0° CW)
         dc.setPenWidth(4);
         dc.setColor(COL_SKY_TRACK, Graphics.COLOR_TRANSPARENT);
         dc.drawArc(cx, cy, ringR, Graphics.ARC_CLOCKWISE, 180, 0);
@@ -320,7 +317,30 @@ class PixelHorizonView extends WatchUi.WatchFace {
             drawRingDot(dc, cx, cy, ringR, 180.0, 2, activeArcCol);
         }
 
-        // 4. Crisp East/West horizon anchor marks + subtle zenith/nadir ticks
+        // 4. Lower hardware battery arc (Left 184° = 0% -> Bottom 270° = 50% -> Right 356° = 100%)
+        var batClamped = bat;
+        if (batClamped < 0) { batClamped = 0; }
+        if (batClamped > 100) { batClamped = 100; }
+
+        dc.setPenWidth(3);
+        dc.setColor(COL_BAT_TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(cx, cy, ringR, Graphics.ARC_COUNTER_CLOCKWISE, 184, 356);
+
+        if (batClamped > 0) {
+            var batEndDeg = 184.0 + (batClamped.toFloat() / 100.0) * 172.0;
+            var batEndInt = Math.round(batEndDeg).toNumber();
+            var batArcCol = (batClamped <= 20) ? accent : COL_BAT_ARC;
+            var batPenW   = (batClamped <= 20) ? 5 : 4;
+            if (batEndInt > 184) {
+                dc.setPenWidth(batPenW);
+                dc.setColor(batArcCol, Graphics.COLOR_TRANSPARENT);
+                dc.drawArc(cx, cy, ringR, Graphics.ARC_COUNTER_CLOCKWISE, 184, batEndInt);
+            }
+            drawRingDot(dc, cx, cy, ringR, 184.0, 2, batArcCol);
+            drawRingDot(dc, cx, cy, ringR, batEndDeg, 2, batArcCol);
+        }
+
+        // 5. Crisp East/West horizon anchor marks + zenith/50%-battery midpoint ticks
         dc.setPenWidth(2);
         dc.setColor(COL_SILVER, Graphics.COLOR_TRANSPARENT);
         dc.drawLine(cx - 218, cy, cx - 198, cy);

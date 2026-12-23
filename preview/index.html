@@ -550,12 +550,12 @@ const FACES = [
   {
     id: 'centered-halo',
     code: '款式 1 · 已升级',
-    tag: '上半圈东升西落 · 像素日月巡天',
+    tag: '上半圈像素日月巡天 · 下半圈手表电量弧',
     title: '居中光环 × 像素日月巡天',
-    desc: '删掉枯燥的日落倒计时文字！白天像素小太阳沿上半天幕弧从左（东）升到顶再落到右（西），入夜换成像素小弯月同样东升西落；顶部天气图标支持手表端设置自定义隐藏/显示。',
-    chips: ['上半圈东升西落', '白天太阳 / 夜晚弯月', '顶部天气图可自定义', '底部低调数字秒'],
+    desc: '上天幕管昼夜、下地平线管续航！上半圈白天像素太阳/夜晚像素弯月东升西落；下半圈为 0%–100% 冷静电量弧（≤20% 变橙红提醒），正底刻度天然标出 50% 电量；顶部天气图支持手表设置自定义隐藏/显示。',
+    chips: ['上半圈东升西落日月', '下半圈 0–100% 电量弧', '低电 ≤20% 橙红预警', '顶部天气图可自定义'],
     details: [
-      { k: '日月巡天巧思', v: '白天 06:30–17:30 像素太阳从 9 点升起、正午登顶、3 点落下；夜晚自动切换为像素弯月沿同一上半天幕从左升起到右落下，下半圈保留暗灰闭合弧稳住重心。' },
+      { k: '上下分工零废线', v: '上半天幕 0%→50%→100%（左升→顶→右落）展示白天太阳/夜晚弯月；下半圈同步采用左→右（0%→50%→100%）呈现剩余电量，平时低调冷银灰，≤20% 自动亮橙预警。' },
       { k: '手表端自定义', v: '长按表盘进入设置菜单可一键切换「光环天气图：隐藏（推荐）/ 显示」，默认把像素主角全留给外圈巡天的小太阳与小弯月。' }
     ],
     render: drawStyle1CenteredHalo
@@ -914,23 +914,16 @@ function drawSkyDomeRing(ctx, t, pal) {
   progress = Math.max(0, Math.min(1, progress));
   const skyAngle = Math.PI + progress * Math.PI; // PI (9 o'clock East) -> 1.5*PI (12 o'clock) -> 2*PI (3 o'clock West)
 
-  // 1. Lower calm horizon closing arc (3 o'clock -> 6 o'clock -> 9 o'clock)
+  // 1. Full upper sky dome track (9 o'clock -> 12 o'clock -> 3 o'clock)
   ctx.save();
-  ctx.strokeStyle = '#434C5C';
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'butt';
-  ctx.beginPath();
-  ctx.arc(CX, CY, ringR, 0, Math.PI, false);
-  ctx.stroke();
-
-  // 2. Full upper sky dome track (9 o'clock -> 12 o'clock -> 3 o'clock)
   ctx.strokeStyle = '#5C677B';
   ctx.lineWidth = 4;
+  ctx.lineCap = 'butt';
   ctx.beginPath();
   ctx.arc(CX, CY, ringR, Math.PI, Math.PI * 2, false);
   ctx.stroke();
 
-  // 3. Elapsed illuminated sky arc from East up to current sun/moon
+  // 2. Elapsed illuminated sky arc from East up to current sun/moon
   if (progress > 0.01) {
     ctx.strokeStyle = isDaytime ? '#EEF2F8' : '#9FAAC0';
     ctx.lineWidth = 5;
@@ -940,7 +933,29 @@ function drawSkyDomeRing(ctx, t, pal) {
     ctx.stroke();
   }
 
-  // 4. Crisp East/West horizon anchors + subtle zenith/nadir ticks
+  // 3. Lower hardware battery arc (Left 176° = 0% -> Bottom 90° = 50% -> Right 4° = 100%, CCW in Canvas)
+  const batPct = Math.max(0, Math.min(100, state.bat));
+  const batStart = (176 * Math.PI) / 180;
+  const batFullEnd = (4 * Math.PI) / 180;
+  ctx.strokeStyle = '#353D4B';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(CX, CY, ringR, batStart, batFullEnd, true);
+  ctx.stroke();
+
+  if (batPct > 0) {
+    const batEnd = ((176 - (batPct / 100) * 172) * Math.PI) / 180;
+    const isLowBat = batPct <= 20;
+    ctx.strokeStyle = isLowBat ? pal.accent : '#8F9BB0';
+    ctx.lineWidth = isLowBat ? 5 : 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(CX, CY, ringR, batStart, batEnd, true);
+    ctx.stroke();
+  }
+
+  // 4. Crisp East/West horizon anchors + zenith/50%-battery midpoint ticks
   ctx.lineWidth = 2;
   ctx.strokeStyle = BASE.silver;
   ctx.beginPath();
